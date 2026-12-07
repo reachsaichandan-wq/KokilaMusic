@@ -1,0 +1,24 @@
+diff --git a/node_modules/react-native-webview/apple/RNCWebViewImpl.m b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+index 3890426..1ec53f6 100644
+--- a/node_modules/react-native-webview/apple/RNCWebViewImpl.m
++++ b/node_modules/react-native-webview/apple/RNCWebViewImpl.m
+@@ -1396,7 +1396,8 @@ RCTAutoInsetsProtocol>
+                 }
+ 
+                 // Allow all navigation by default
+-                decisionHandler(WKNavigationActionPolicyAllow);
++                // Allow without trying app links: a youtube.com page must stay here, not open the YouTube Music app.
++                decisionHandler((WKNavigationActionPolicy)(WKNavigationActionPolicyAllow + 2));
+             });
+ 
+         }];
+@@ -1431,7 +1432,8 @@ RCTAutoInsetsProtocol>
+     }
+ 
+     // Allow all navigation by default
+-    decisionHandler(WKNavigationActionPolicyAllow);
++    // Allow without trying app links: a youtube.com page must stay here, not open the YouTube Music app.
++    decisionHandler((WKNavigationActionPolicy)(WKNavigationActionPolicyAllow + 2));
+ }
+ 
+ /**

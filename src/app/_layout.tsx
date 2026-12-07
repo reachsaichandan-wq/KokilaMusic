@@ -55,7 +55,6 @@ export default function RootLayout() {
           <>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ink } }}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="splash" options={{ animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="player" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
               <Stack.Screen name="queue" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true }} />

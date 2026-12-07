@@ -20,7 +20,7 @@ function Accessory() {
 
 export default function TabsLayout() {
   const onboarded = useSettings((s) => s.onboarded);
-  if (!onboarded) return <Redirect href="/splash" />;
+  if (!onboarded) return <Redirect href="/welcome" />;
   return Platform.OS === 'ios' ? <IosTabs /> : <GlassTabs />;
 }
 

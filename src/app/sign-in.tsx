@@ -8,8 +8,8 @@ import { WebView } from 'react-native-webview';
 import { Button, Icon, IconButton, Row } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { holdAnalytics } from '@/lib/analytics';
-import { saveCookie } from '@/lib/account';
-import { cookieManager } from '@/lib/cookies';
+import { hasCookie, saveCookie } from '@/lib/account';
+import { clearWebSession, cookieManager } from '@/lib/cookies';
 import { accountInfo } from '@/lib/yt/client';
 
 const LOGIN = 'https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F';
@@ -44,6 +44,19 @@ export default function SignIn() {
   const [manual, setManual] = useState(!native || mode === 'paste');
   const [paste, setPaste] = useState('');
   const done = useRef(false);
+  // Signed out: clear any web session left behind (also by older versions' sign-out, which missed
+  // a cookie store) before the page loads, so Google shows its account picker, not the old account.
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      if (!(await hasCookie())) await clearWebSession();
+      if (alive) setFresh(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   const finish = async (cookie: string) => {
     if (done.current) return;
@@ -97,7 +110,7 @@ export default function SignIn() {
               <Icon name="lock.fill" size={14} color={C.text2} />
               <Text numberOfLines={1} style={{ color: C.text2, fontSize: 13, fontWeight: '600', flexShrink: 1 }}>Secure sign-in page · opened inside the app</Text>
             </View>
-            <WebView
+            {fresh ? <WebView
               source={{ uri: LOGIN }}
               sharedCookiesEnabled
               thirdPartyCookiesEnabled
@@ -113,7 +126,7 @@ export default function SignIn() {
               style={{ flex: 1, backgroundColor: '#fff' }}
               startInLoadingState
               renderLoading={() => <View style={[StyleSheet.absoluteFill, { backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={C.roseSoft} /></View>}
-            />
+            /> : <View style={{ flex: 1, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={C.roseSoft} /></View>}
           </View>
           <Text style={{ color: C.text2, fontSize: 13, lineHeight: 19, marginTop: 12, paddingHorizontal: 4 }}>
             You sign in on YouTube&apos;s own page. KokilaMusic never sees your password; it keeps only the session on this device.

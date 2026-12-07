@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 
-import { cookieManager } from './cookies';
+import { clearWebSession } from './cookies';
 import { kvSet } from './db';
 import { settings } from './settings';
 import { DiskCache } from './yt/cache';
@@ -41,7 +41,7 @@ export async function saveCookie(cookie: string, name = '', photo = '') {
 
 export async function signOut() {
   await SecureStore.deleteItemAsync(KEY);
-  await cookieManager()?.clearAll({ iosCookieStore: 'webKit' }).catch(() => {});
+  await clearWebSession();
   settings().set('signedInName', '');
   settings().set('signedInPhoto', '');
   // A different account must not be diffed against this one's snapshots.

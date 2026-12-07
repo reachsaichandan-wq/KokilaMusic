@@ -131,6 +131,10 @@ function Watch() {
   const [pinned, setPinned] = useState<number | null>(null);
   // Android picture in picture shrinks the whole app window, so while it is on only the video is drawn.
   const [pip, setPip] = useState(false);
+  // Full screen has no room for our own controls, so the system player's take over there: back/Done,
+  // play/pause, seek bar, skip, PiP and AirPlay. Inline, ours are drawn instead.
+  const [full, setFull] = useState(false);
+  const playingBeforeFull = useRef(false);
   const pipA = pip && Platform.OS === 'android';
   // Android: a route's form sheet would open underneath this overlay, so comments open inline here.
   const [showComments, setShowComments] = useState(false);
@@ -363,7 +367,7 @@ function Watch() {
         <Animated.View {...ctl.pan.panHandlers} style={pipA ? { flex: 1 } : { height: headH, flexDirection: 'row', alignItems: 'center' }}>
           <Animated.View style={pipA ? { flex: 1, backgroundColor: '#000' } : { width: vidW, height: headH, backgroundColor: '#000' }}>
             {loading || failed ? <Image source={{ uri: v.thumb || `https://i.ytimg.com/vi/${id}/hqdefault.jpg` }} style={[StyleSheet.absoluteFill, { opacity: 0.45 }]} contentFit="cover" /> : null}
-            <VideoView ref={view} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={false} allowsPictureInPicture startsPictureInPictureAutomatically onPictureInPictureStart={() => setPip(true)} onPictureInPictureStop={() => setPip(false)} fullscreenOptions={{ enable: true, orientation: vertical ? 'portrait' : 'landscape', autoExitOnRotate: !vertical }} />
+            <VideoView ref={view} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={full} allowsPictureInPicture startsPictureInPictureAutomatically onPictureInPictureStart={() => setPip(true)} onPictureInPictureStop={() => setPip(false)} fullscreenOptions={{ enable: true, orientation: vertical ? 'portrait' : 'landscape', autoExitOnRotate: !vertical }} onFullscreenEnter={() => { playingBeforeFull.current = player.playing; setFull(true); }} onFullscreenExit={() => { setFull(false); if (playingBeforeFull.current) player.play(); }} />
 
             {pipA ? null : mini ? (
               <Pressable style={StyleSheet.absoluteFill} onPress={() => ctl.go(0)} accessibilityLabel="Expand video" />
@@ -411,7 +415,7 @@ function Watch() {
                         <Text style={st.time}>{clock(currentTime)} <Text style={[st.time, { color: 'rgba(255,255,255,.7)' }]}>/ {clock(duration)}</Text></Text>
                       )}
                       <View style={{ flex: 1 }} />
-                      <Bare icon="arrow.up.left.and.arrow.down.right" size={18} label="Full screen" onPress={() => view.current?.enterFullscreen()} />
+                      <Bare icon="arrow.up.left.and.arrow.down.right" size={18} label="Full screen" onPress={() => { setFull(true); view.current?.enterFullscreen().catch(() => setFull(false)); }} />
                     </View>
                   </View>
                 ) : null}

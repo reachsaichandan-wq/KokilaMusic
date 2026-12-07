@@ -1,5 +1,6 @@
 import { createAudioPlaylist, setAudioModeAsync, type AudioPlaylist, type AudioPlaylistStatus, type AudioSource } from 'expo-audio';
 import { File } from 'expo-file-system';
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 
 import { getSong, kvGet, kvSet, recordPlay, upsertSong } from './db';
@@ -74,10 +75,44 @@ function ensure(): AudioPlaylist {
   return pl;
 }
 
+const AUDIO_MODE = { playsInSilentMode: true, shouldPlayInBackground: isOwnBuild, interruptionMode: 'doNotMix' } as const;
+/** True while a music video holds the Now Playing controls (yieldToVideo → reclaimNowPlaying). */
+let videoOwnsNowPlaying = false;
+
+/**
+ * Take the iOS audio session back for music. expo-video re-evaluates the shared session whenever one
+ * of its players changes (created, paused, closed, backgrounded) and, with no video playing, switches
+ * it to "mix with others". iOS shows no Now Playing for a mixable session: no lock-screen player and
+ * no Dynamic Island, although the music keeps playing. expo-audio's mode puts it back to a plain,
+ * non-mixing playback session; then Now Playing is registered again.
+ */
+function claimAudioSession(relock = true) {
+  setAudioModeAsync(AUDIO_MODE).catch(() => {});
+  const t = get().current;
+  if (relock && t && !videoOwnsNowPlaying) lockScreen(t);
+}
+
+/** Start music: own the session first so Now Playing (lock screen, Dynamic Island) can show. */
+function playNow() {
+  if (!pl) return;
+  // Music starting means music owns Now Playing again, even if a video had it.
+  const relock = videoOwnsNowPlaying;
+  videoOwnsNowPlaying = false;
+  claimAudioSession(relock);
+  pl.play();
+}
+
 export async function initPlayer() {
   try {
-    await setAudioModeAsync({ playsInSilentMode: true, shouldPlayInBackground: isOwnBuild, interruptionMode: 'doNotMix' });
+    await setAudioModeAsync(AUDIO_MODE);
   } catch {}
+  // Going to the background: expo-video pauses its idle players then, which re-runs its session
+  // policy after us; claim the session again once that has settled.
+  AppState.addEventListener('change', (st) => {
+    if (st !== 'background' || !get().current || videoOwnsNowPlaying) return;
+    setTimeout(() => claimAudioSession(), 300);
+    setTimeout(() => claimAudioSession(), 1500);
+  });
   const saved = kvGet<{ queue: Track[]; cursor: number; order: number[]; title: string } | null>('player.session', null);
   if (saved?.queue?.length && settings().resumeOnStart) {
     set({ queue: saved.queue, order: saved.order, cursor: saved.cursor, queueTitle: saved.title, current: saved.queue[saved.order[saved.cursor]] });
@@ -206,7 +241,7 @@ async function loadCursor(cursor: number, autoplay = true) {
     p.loop = get().repeat === 'one' ? 'single' : 'none';
     p.playbackRate = settings().playbackSpeed;
     await beginTrack(t, stream);
-    if (autoplay) p.play();
+    if (autoplay) playNow();
     if (autoplay && stream) watchStart(t, token, stream);
     prefetchNext();
   } catch (e) {
@@ -434,7 +469,7 @@ export function togglePlay() {
     return;
   }
   if (s.playing) pl.pause();
-  else pl.play();
+  else playNow();
 }
 
 export const pause = () => pl?.pause();
@@ -508,6 +543,7 @@ export function setSleepTimer(minutes: number | null) {
 
 /** A video is taking over the screen and the Now Playing controls: pause music and let go of them. */
 export function yieldToVideo() {
+  videoOwnsNowPlaying = true;
   if (!pl) return;
   pl.pause();
   try {
@@ -517,8 +553,10 @@ export function yieldToVideo() {
 
 /** The video closed: music owns the lock screen and Dynamic Island again (still paused). */
 export function reclaimNowPlaying() {
-  const t = get().current;
-  if (t) lockScreen(t);
+  videoOwnsNowPlaying = false;
+  // expo-video may still be re-evaluating after the video paused or closed: claim now and again.
+  claimAudioSession();
+  setTimeout(() => claimAudioSession(), 400);
 }
 
 export function stop() {
@@ -549,10 +587,10 @@ export const remote = {
   async load(t: Track, positionSec: number, play: boolean) {
     if (get().current?.id !== t.id) await playQueue([t], 0, 'Listen Together');
     pl?.seekTo(positionSec);
-    if (play) pl?.play();
+    if (play) playNow();
     else pl?.pause();
   },
   seek: (s: number) => pl?.seekTo(s),
-  play: () => pl?.play(),
+  play: () => playNow(),
   pause: () => pl?.pause(),
 };

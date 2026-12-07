@@ -620,17 +620,25 @@ export interface VideoInfo {
 /** What the video player needs: an HD stream and the video's details. */
 export async function videoInfo(videoId: string): Promise<VideoInfo> {
   let info: any = null;
-  for (const get of [ytAnon, yt]) {
-    try {
-      info = await (await get()).getInfo(videoId, { client: 'IOS' });
-      if (info?.streaming_data?.hls_manifest_url) break;
-      console.warn(`[video] ${get === ytAnon ? 'anonymous' : 'account'} IOS client gave no HLS for ${videoId}: ${info?.playability_status?.status ?? 'no status'} ${info?.playability_status?.reason ?? ''}`);
-    } catch (e) {
-      console.warn(`[video] ${get === ytAnon ? 'anonymous' : 'account'} IOS client failed for ${videoId}:`, e instanceof Error ? e.message : e);
+  let hls: string | undefined;
+  // A real HLS manifest streams the whole video. IOS first, then visionOS (which answers for most
+  // songs the IOS client gives no manifest for). The adaptive fallback below uses plain file URLs that
+  // YouTube cuts off after the first chunk, so it stalls (most visibly after seeking forward).
+  search: for (const client of ['IOS', 'VISIONOS']) {
+    for (const get of [ytAnon, yt]) {
+      const who = `${get === ytAnon ? 'anonymous' : 'account'} ${client}`;
+      try {
+        const got: any = await (await get()).getInfo(videoId, { client: client as any });
+        if (!info || got?.basic_info?.title) info = got;
+        hls = got?.streaming_data?.hls_manifest_url;
+        if (hls) break search;
+        console.warn(`[video] ${who} client gave no HLS for ${videoId}: ${got?.playability_status?.status ?? 'no status'} ${got?.playability_status?.reason ?? ''}`);
+      } catch (e) {
+        console.warn(`[video] ${who} client failed for ${videoId}:`, e instanceof Error ? e.message : e);
+      }
     }
   }
   const b = info?.basic_info ?? {};
-  let hls: string | undefined = info?.streaming_data?.hls_manifest_url;
   if (!hls) {
     // No manifest: build one from the separate video and audio files, so every quality is offered.
     const set = pickAdaptive(info?.streaming_data?.adaptive_formats ?? []);

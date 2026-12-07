@@ -49,6 +49,7 @@ const hiRes = (u?: string) =>
 // expo-video players are mutated through helpers (the compiler forbids writing hook values).
 const setTime = (pl: VideoPlayer, s: number) => { pl.currentTime = s; };
 const setNotify = (pl: VideoPlayer, on: boolean) => { pl.showNowPlayingNotification = on; };
+const setStaysActive = (pl: VideoPlayer) => { pl.staysActiveInBackground = true; };
 
 export function YtmPlayer({ m }: { m: PlayerModel }) {
   const dock = useDock();
@@ -204,7 +205,7 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
           <Chip icon="quote.opening" label="Lyrics" onPress={() => router.push('/lyrics')} />
           <Chip icon="text.badge.plus" label="Save" onPress={() => openPlaylistPicker([cur])} />
           <Chip icon="square.and.arrow.up" label="Share" onPress={() => m.share(cur)} />
-          <Chip icon={m.dl != null ? 'arrow.down.circle.dotted' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : 'Download'} onPress={m.save} />
+          <Chip icon={m.dl != null ? 'arrow.down.circle.dotted' : m.downloaded ? 'checkmark.circle.fill' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : m.downloaded ? 'Downloaded' : 'Download'} onPress={m.save} />
           <Chip icon="text.bubble" label="Comments" onPress={() => router.push({ pathname: '/comments', params: { id: cur.id } })} />
           <Chip icon={p.sleepAt ? 'moon.fill' : 'moon'} label={p.sleepAt ? m.sleepLabel : 'Sleep timer'} onPress={() => router.push('/sleep')} />
         </ScrollView>
@@ -417,9 +418,11 @@ function useSongVideo(m: PlayerModel, mode: 'song' | 'video', giveUp: () => void
   const cur = m.cur!;
   const on = mode === 'video';
   const player = useVideoPlayer(null, (pl) => {
+    // Nothing else here: on iOS, setting staysActiveInBackground or showNowPlayingNotification makes
+    // expo-video re-evaluate the shared audio session, and with no video playing it switches to
+    // "mix with others", which hides the music's lock-screen player and Dynamic Island. Video mode
+    // sets them when it starts.
     pl.timeUpdateEventInterval = 0.5;
-    pl.staysActiveInBackground = true;
-    pl.showNowPlayingNotification = false;
   });
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const { status } = useEvent(player, 'statusChange', { status: player.status });
@@ -444,6 +447,7 @@ function useSongVideo(m: PlayerModel, mode: 'song' | 'video', giveUp: () => void
   useEffect(() => {
     if (!on || !info) return;
     yieldToVideo();
+    setStaysActive(player);
     setNotify(player, true);
     const at = usePlayer.getState().position;
     const sync = sameCut(info.duration);

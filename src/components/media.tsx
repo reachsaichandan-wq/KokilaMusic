@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { create } from 'zustand';
 
 import { C, MOOD_COLORS } from '@/constants/theme';
-import { isLiked, localPlaylists } from '@/lib/db';
+import { getSong, isLiked, localPlaylists } from '@/lib/db';
 import { addToPlaylistSynced, createPlaylistSynced, likeSong } from '@/lib/sync';
 import { download, removeDownload } from '@/lib/downloads';
 import { addToQueue, playQueue, playRadio, togglePlay, next, usePlayer } from '@/lib/player';
@@ -118,7 +118,9 @@ export function TrackActionsHost() {
         { icon: 'dot.radiowaves.left.and.right', label: 'Start radio', run: () => playRadio(track) },
         { icon: liked ? 'heart.slash' : 'heart', label: liked ? 'Remove from Favorites' : 'Add to Favorites', run: () => likeSong(track, !liked) },
         { icon: 'music.note.list', label: 'Add to playlist', run: () => useSheet.setState({ playlistPicker: [track] }) },
-        { icon: 'arrow.down.circle', label: 'Download', run: () => download(track) },
+        getSong(track.id)?.downloadState === 'done'
+          ? { icon: 'checkmark.circle.fill', label: 'Remove download', run: () => removeDownload(track.id) }
+          : { icon: 'arrow.down.circle', label: 'Download', run: () => download(track) },
         ...(track.artists[0]?.id ? [{ icon: 'person', label: `Go to ${track.artists[0].name}`, run: () => router.push({ pathname: '/artist/[id]', params: { id: track.artists[0].id! } }) }] : []),
         ...(track.album?.id ? [{ icon: 'square.stack', label: 'Go to album', run: () => router.push({ pathname: '/album/[id]', params: { id: track.album!.id! } }) }] : []),
         ...(room === 'in_room' ? [{ icon: 'person.2', label: 'Suggest to room', run: () => suggest(track) }] : []),

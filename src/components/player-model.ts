@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Share } from 'react-native';
+import { Alert, Share } from 'react-native';
 
-import { isLiked } from '@/lib/db';
+import { getSong, isLiked } from '@/lib/db';
 import { likeSong } from '@/lib/sync';
-import { download, useDownloads } from '@/lib/downloads';
+import { download, removeDownload, useDownloads } from '@/lib/downloads';
 import { useLoad, useNow } from '@/lib/hooks';
 import { activeLine, getLyrics, type Lyrics } from '@/lib/lyrics';
 import { setRepeat, usePlayer } from '@/lib/player';
@@ -21,6 +21,9 @@ export function usePlayerModel() {
   const showDislikes = useSettings((s) => s.dislikes);
   const offset = useSettings((s) => s.lyricsOffsetMs);
   const dl = useDownloads((s) => (cur ? s.active[cur.id] : undefined));
+  // Re-read after any download finishes or is removed (the store's version moves).
+  useDownloads((s) => s.version);
+  const downloaded = !!cur && dl == null && getSong(cur.id)?.downloadState === 'done';
   const now = useNow(20_000);
   const [likeFlip, setLikeFlip] = useState<{ id: string; v: boolean } | null>(null);
   const liked = cur ? (likeFlip?.id === cur.id ? likeFlip.v : isLiked(cur.id)) : false;
@@ -50,9 +53,16 @@ export function usePlayerModel() {
   const share = (t: Track) => Share.share({ message: `${t.title} – ${artistNames(t.artists)} https://music.youtube.com/watch?v=${t.id}` });
   const cycleRepeat = () => setRepeat(p.repeat === 'off' ? 'all' : p.repeat === 'all' ? 'one' : 'off');
   const sleepLabel = p.sleepAt ? `${Math.max(1, Math.round((p.sleepAt - now) / 60000))}m` : 'Sleep';
-  const save = () => cur && download(cur);
+  const save = () => {
+    if (!cur) return;
+    if (!downloaded) return void download(cur);
+    Alert.alert('Downloaded', `“${cur.title}” plays offline.`, [
+      { text: 'Keep', style: 'cancel' },
+      { text: 'Remove download', style: 'destructive', onPress: () => removeDownload(cur.id) },
+    ]);
+  };
 
-  return { p, cur, liked, like, rating, lyrics, lyricPreview, duration, upNext, dl, openArtist, share, cycleRepeat, sleepLabel, save };
+  return { p, cur, liked, like, rating, lyrics, lyricPreview, duration, upNext, dl, downloaded, openArtist, share, cycleRepeat, sleepLabel, save };
 }
 
 export type PlayerModel = ReturnType<typeof usePlayerModel>;

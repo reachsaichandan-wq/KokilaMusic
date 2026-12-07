@@ -152,7 +152,7 @@ function Actions({ m }: { m: PlayerModel }) {
       <Action icon="list.bullet" label="Queue" onPress={() => router.push('/queue')} />
       <Action icon="quote.bubble" label="Lyrics" onPress={() => router.push('/lyrics')} />
       <Action icon={m.p.sleepAt ? 'moon.fill' : 'moon'} label={m.sleepLabel} onPress={() => router.push('/sleep')} />
-      <Action icon={m.dl != null ? 'arrow.down.circle.dotted' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : 'Save'} onPress={m.save} />
+      <Action icon={m.dl != null ? 'arrow.down.circle.dotted' : m.downloaded ? 'checkmark.circle.fill' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : m.downloaded ? 'Saved' : 'Save'} onPress={m.save} />
       <Action icon="square.and.arrow.up" label="Share" onPress={() => m.share(m.cur!)} />
     </View>
   );

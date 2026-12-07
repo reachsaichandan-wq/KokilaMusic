@@ -14,7 +14,7 @@ import { Icon } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { useLoad } from '@/lib/hooks';
 import { useTiltFullscreen } from '@/lib/tilt-fullscreen';
-import { playRadio, reclaimNowPlaying, yieldToVideo } from '@/lib/player';
+import { playRadio, reclaimNowPlaying, usePlayer, yieldToVideo } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
 import type { Track } from '@/lib/types';
 import { closeVideo, loadHls, openVideoById, pinnedPlaylist, qualities, qualityOf, setVideoMini, useVideo, videoControl } from '@/lib/video';
@@ -169,6 +169,19 @@ function Watch() {
   useEffect(() => {
     yieldToVideo();
     return () => reclaimNowPlaying();
+  }, []);
+
+  // Music started while a video is open (an album, playlist, search result, the queue, the lock
+  // screen…) wins: the video closes, so the music mini player shows instead of hiding under the
+  // video's. A new song closes it at once; resuming the same song counts once the video has settled,
+  // so the pause that opening a video causes isn't mistaken for it.
+  useEffect(() => {
+    const opened = Date.now();
+    return usePlayer.subscribe((s, prev) => {
+      const picked = !!s.current && s.current.id !== prev.current?.id;
+      const resumed = s.playing && !prev.playing && Date.now() - opened > 1500;
+      if (picked || resumed) closeVideo();
+    });
   }, []);
 
   const meta = (title?: string, artist?: string, artwork?: string) => ({ title: title || v.title || '', artist: artist || v.author || '', artwork: artwork || v.thumb || undefined });

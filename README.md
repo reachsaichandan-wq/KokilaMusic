@@ -1,73 +1,125 @@
-# KokilaMusic
+<div align="center">
+  <img src="docs/banner.png" alt="KokilaMusic" width="820">
+  <h1>KokilaMusic</h1>
+  An open-source YouTube Music client for Android and iPhone.<br>
+  No ads, background play, music videos, lyrics, downloads and your year in music.
+  <br><br>
+  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest"><img src="https://img.shields.io/github/v/release/reachsaichandan-wq/KokilaMusic?color=B0103A" alt="Latest release"></a>
+  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases"><img src="https://img.shields.io/github/downloads/reachsaichandan-wq/KokilaMusic/total?color=B0103A" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/reachsaichandan-wq/KokilaMusic?color=555" alt="License"></a>
+  <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-555" alt="Android and iOS">
+  <h4>Download</h4>
+  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-1.0.0.apk"><img src="https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK"></a>
+  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-1.0.0.ipa"><img src="https://img.shields.io/badge/iPhone-IPA-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download IPA"></a>
+  <br>
+  <sub>Android 7.0 or later (one APK for every device) · iOS 16.4 or later (sideload with AltStore, SideStore or Sideloadly)</sub>
+  <br><br>
+  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-demo.mp4"><b>▶ Watch the demo video</b></a>
+</div>
 
-An unofficial YouTube Music client for Android and iPhone, built with Expo SDK 58 by [Sai](https://github.com/reachsaichandan-wq). There is no server of its own: the app talks straight to YouTube Music and to the services you turn on in Settings.
+## Features ✨
 
-## Download
+**Listen**
+- All of YouTube Music: home feed, mixes, charts, new releases, moods & genres, podcasts and radio
+- No ads, plays in the background and with the screen off
+- Lock-screen player and Dynamic Island controls on iPhone, media notification on Android
+- Search songs, albums, artists, playlists, videos and podcasts
+- Queue with drag to reorder, autoplay of similar songs, shuffle, repeat and a sleep timer
+- Three Now Playing styles, with your queue and most played one swipe away
+- Volume normalization, playback speed and SponsorBlock to skip non-music parts
 
-Builds are published on the [Releases](https://github.com/reachsaichandan-wq/KokilaMusic/releases) page:
+**Watch**
+- Music videos in HD with quality picker, subtitles, comments and full screen
+- Switch any song between audio and its video
+- Picture-in-picture and a mini player that stays while you browse
 
-- **Android:** install the `.apk`.
-- **iPhone:** sideload the unsigned `.ipa` with AltStore or SideStore.
+**Lyrics**
+- Synced lyrics from LRCLIB and YouTube, in any language, with a timing offset
+- Write your own synced lyrics and share lyrics as an image
 
-Fixes arrive as over-the-air updates; the app shows a banner when one is ready.
+**Your library**
+- Sign in with your YouTube account: liked songs, playlists, albums and artists stay in sync
+- Downloads for offline listening
+- Listening history, most played and **Wrapped**: your year in music, with a shareable receipt
+- Listen Together: rooms that play in sync with friends
+- Last.fm scrobbling and Return YouTube Dislike
 
-## Run it
+**App**
+- Liquid Glass design, animated launch screen and a welcome tour
+- Fixes arrive as over-the-air updates: no reinstall needed
 
-The app uses native modules (background audio, picture-in-picture, the WebKit cookie reader for sign-in), so it needs a **development build**. Expo Go will not work.
+> **Note**
+> KokilaMusic depends on YouTube Music, which changes often. If a song fails to play, update the app or try again later, and please [open an issue](https://github.com/reachsaichandan-wq/KokilaMusic/issues) with the log from Settings → App log.
 
-```powershell
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/01-home.jpg" width="200" alt="Home">
+  <img src="docs/screenshots/02-home-scrolled.jpg" width="200" alt="Home, song mixes">
+  <img src="docs/screenshots/03-mixes.jpg" width="200" alt="Mixes">
+  <img src="docs/screenshots/04-charts.jpg" width="200" alt="Charts">
+</p>
+<p align="center">
+  <img src="docs/screenshots/09-now-playing.jpg" width="200" alt="Now Playing">
+  <img src="docs/screenshots/10-lyrics.jpg" width="200" alt="Synced lyrics">
+  <img src="docs/screenshots/11-queue.jpg" width="200" alt="Queue and most played">
+  <img src="docs/screenshots/08-search.jpg" width="200" alt="Search">
+</p>
+<p align="center">
+  <img src="docs/screenshots/05-library.jpg" width="200" alt="Library">
+  <img src="docs/screenshots/06-wrapped.jpg" width="200" alt="Wrapped">
+  <img src="docs/screenshots/07-wrapped-minutes.jpg" width="200" alt="Wrapped minutes">
+</p>
+<p align="center">
+  <img src="docs/screenshots/12-dynamic-island.jpg" width="200" alt="Dynamic Island">
+  <img src="docs/screenshots/13-dynamic-island-expanded.jpg" width="200" alt="Dynamic Island expanded">
+</p>
+
+## Install
+
+**Android:** download the APK on your phone, open it and allow *Install unknown apps* for your browser or file manager when asked.
+
+**iPhone:** download the IPA, then install it with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io) using your own Apple ID.
+After installing, trust your Apple ID in *Settings → General → VPN & Device Management* and turn on *Developer Mode* in *Settings → Privacy & Security*.
+With a free Apple ID the app has to be refreshed every 7 days.
+
+## Data
+
+- Music, videos, comments and your library come from YouTube Music, through [YouTube.js](https://github.com/LuanRT/YouTube.js).
+- Synced lyrics from [LRCLIB](https://lrclib.net) and YouTube.
+- [SponsorBlock](https://sponsor.ajay.app) to skip non-music segments.
+- [Return YouTube Dislike](https://returnyoutubedislike.com) for dislike counts.
+- [Last.fm](https://www.last.fm) for scrobbling, when you connect it.
+
+## Privacy
+
+KokilaMusic has no server of its own. It talks to YouTube Music and the services above directly from your phone.
+Your sign-in session is kept in the phone's secure storage and never leaves it.
+Optional usage analytics (Microsoft Clarity) help find crashes and confusing screens; account screens are never recorded, and you can turn it off in *Settings → About → Share usage data*.
+
+## Build it yourself
+
+Built with [Expo](https://expo.dev) SDK 58 and React Native. It needs a development build (Expo Go doesn't include the app's native modules).
+
+```bash
 npm install
-```
-
-```powershell
-npx eas-cli@latest build --profile development --platform android
-```
-
-Install the build, then start the dev server:
-
-```powershell
+npx eas-cli build --profile development --platform android
 npx expo start --dev-client
 ```
 
-## Where things live
+Release builds:
 
-| Area | Files |
-| --- | --- |
-| YouTube Music (browse, search, streams) | `src/lib/yt/client.ts`, `normalize.ts`, `evaluator.tsx` |
-| Playback queue, lock screen, SponsorBlock skip, scrobbles | `src/lib/player.ts` |
-| Music videos, mini player, picture-in-picture | `src/components/video-overlay.tsx`, `src/lib/video.ts` |
-| Local library, playlists, history, stats, backup | `src/lib/db.ts` (SQLite) |
-| Lyrics (LRCLIB, YouTube) | `src/lib/lyrics.ts` |
-| SponsorBlock, Return YouTube Dislike, Last.fm, AI | `src/lib/services.ts` |
-| Listen Together | `src/lib/together.ts`, `src/components/together-bridge.tsx` |
-| Downloads | `src/lib/downloads.ts` |
-| Launch animation | `src/components/launch-splash.tsx`, `scripts/fit-splash-note.py` |
-| Screens | `src/app/` |
-
-## Builds and updates
-
-```powershell
-npx eas-cli build -p android --profile production
+```bash
+npx eas-cli build -p android --profile production   # APK
+npx eas-cli build -p ios --profile sideload         # unsigned IPA
 ```
 
-```powershell
-npx eas-cli build -p ios --profile sideload
-```
+Checks: `npx tsc --noEmit` and `npx expo lint`.
 
-```powershell
-npx eas-cli update --channel production --platform android --message "..."
-```
+## Author
 
-## Checks
-
-```powershell
-npx tsc --noEmit
-```
-
-```powershell
-npx expo lint
-```
+Made by **[Sai](https://github.com/reachsaichandan-wq)**.
 
 ## License
 
-GPL-3.0, see `LICENSE`. Not affiliated with Google or YouTube.
+[GPL-3.0](LICENSE). KokilaMusic is not affiliated with Google or YouTube.

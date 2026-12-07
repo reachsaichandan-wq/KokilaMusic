@@ -52,6 +52,8 @@ export default function SignIn() {
   const [paste, setPaste] = useState('');
   const done = useRef(false);
   const web = useRef<ComponentRef<typeof WebView>>(null);
+  /** youtube.com addresses we cancelled and are now loading from script (see onShouldStartLoadWithRequest). */
+  const reissued = useRef(new Set<string>());
   // Signed out: clear any web session left behind (also by older versions' sign-out, which missed
   // a cookie store) before the page loads, so Google shows its account picker, not the old account.
   const [fresh, setFresh] = useState(false);
@@ -128,11 +130,14 @@ export default function SignIn() {
               originWhitelist={['https://*']}
               onShouldStartLoadWithRequest={(r) => {
                 if (r.isTopFrame === false) return true;
-                // A tapped YouTube link (e.g. "Continue" on Google's security check-up) is a universal
-                // link: iOS hands it to the installed YouTube / YouTube Music app and the sign-in never
-                // finishes here. iOS only does that for taps, so load the same page from script instead.
-                if (Platform.OS === 'ios' && r.navigationType === 'click' && isYouTube(r.url)) {
-                  web.current?.injectJavaScript(`window.location.href = ${JSON.stringify(r.url)}; true;`);
+                // Any jump to youtube.com that comes from a tap, including the redirects after one (such as
+                // "Continue" on Google's security check-up), is a universal link: iOS hands it to the
+                // installed YouTube / YouTube Music app and the sign-in never finishes here. iOS never does
+                // that for a page load started from script, so cancel it and load the same address that way.
+                if (Platform.OS === 'ios' && isYouTube(r.url)) {
+                  if (reissued.current.delete(r.url)) return true;
+                  reissued.current.add(r.url);
+                  web.current?.injectJavaScript(`window.location.replace(${JSON.stringify(r.url)}); true;`);
                   return false;
                 }
                 if (allowed(r.url)) return true;

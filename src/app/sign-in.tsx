@@ -1,0 +1,142 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, TextInput } from '@/components/text';
+import { WebView } from 'react-native-webview';
+
+import { Button, Icon, IconButton, Row } from '@/components/ui';
+import { C } from '@/constants/theme';
+import { holdAnalytics } from '@/lib/analytics';
+import { saveCookie } from '@/lib/account';
+import { cookieManager } from '@/lib/cookies';
+import { accountInfo } from '@/lib/yt/client';
+
+const LOGIN = 'https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F';
+const YTM = 'https://music.youtube.com';
+// The sign-in page may only move between Google's own sign-in and YouTube hosts; anything else
+// (help links, ads, third-party sites) opens in the system browser, outside this cookie jar.
+const ALLOWED = /^(?:[a-z0-9-]+\.)*(?:google\.[a-z.]{2,6}|youtube\.com|gstatic\.com|googleusercontent\.com|ggpht\.com|googleapis\.com|recaptcha\.net)$/i;
+const allowed = (url: string) => {
+  if (url === 'about:blank') return true;
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && ALLOWED.test(u.hostname);
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Google sign-in inside a WebView. The password goes to Google only; this screen never sees it.
+ * After Google redirects back to music.youtube.com, the session cookies are read from
+ * the WebKit store and kept in the Keychain (SecureStore).
+ */
+const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
+
+export default function SignIn() {
+  useEffect(() => holdAnalytics(), []); // no recordings of account screens
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const insets = useSafeAreaInsets();
+  const { mode } = useLocalSearchParams<{ mode?: string }>();
+  const native = cookieManager();
+  const [manual, setManual] = useState(!native || mode === 'paste');
+  const [paste, setPaste] = useState('');
+  const done = useRef(false);
+
+  const finish = async (cookie: string) => {
+    if (done.current) return;
+    if (!/SAPISID=/.test(cookie)) return;
+    done.current = true;
+    setBusy(true);
+    try {
+      await saveCookie(cookie);
+      const me = await accountInfo().catch(() => null);
+      await saveCookie(cookie, me?.name || 'Signed in', me?.thumb || '');
+      close();
+    } catch (e) {
+      done.current = false;
+      setErr(e instanceof Error ? e.message : String(e));
+      setBusy(false);
+    }
+  };
+
+  const onNav = async (url: string) => {
+    if (!url.startsWith(YTM)) return;
+    try {
+      if (!native) return;
+      const header = await native.getCookieHeader(YTM, { iosCookieStore: 'webKit' });
+      await finish(header);
+    } catch (e) {
+      setErr(`Could not read the session: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, gap: 12 }}>
+        <IconButton name="xmark" label="Close" onPress={() => close()} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontWeight: '800', fontSize: 22, letterSpacing: -0.4, flex: 1 }} numberOfLines={1}>Sign in to YouTube</Text>
+        {native && manual ? <Button kind="glass" label="Web" onPress={() => setManual(false)} /> : null}
+      </View>
+      {err ? <Text style={{ color: C.danger, paddingHorizontal: 16, paddingBottom: 8 }}>{err}</Text> : null}
+      {manual ? (
+        <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
+          <Text style={{ color: C.text2, fontSize: 14, lineHeight: 20 }}>
+            {native ? '' : 'Web sign-in needs this app’s own build (not Expo Go). '}
+            On a computer signed in to music.youtube.com, copy the Cookie request header (it must include SAPISID) and paste it here. Signing in is optional; everything else works without it.
+          </Text>
+          <TextInput value={paste} onChangeText={setPaste} multiline placeholder="SID=…; HSID=…; SAPISID=…" placeholderTextColor={C.text3} autoCapitalize="none" autoCorrect={false} style={{ color: C.text, minHeight: 140, backgroundColor: C.card, borderRadius: 14, padding: 12, fontFamily: MONO, textAlignVertical: 'top' }} accessibilityLabel="Cookie" />
+          <Button label="Use this cookie" onPress={() => finish(paste.trim())} disabled={!/SAPISID=/.test(paste)} />
+        </ScrollView>
+      ) : (
+        <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: Math.max(16, insets.bottom) }}>
+          <View style={st.frame}>
+            <View style={st.frameBar}>
+              <Icon name="lock.fill" size={14} color={C.text2} />
+              <Text numberOfLines={1} style={{ color: C.text2, fontSize: 13, fontWeight: '600', flexShrink: 1 }}>Secure sign-in page · opened inside the app</Text>
+            </View>
+            <WebView
+              source={{ uri: LOGIN }}
+              sharedCookiesEnabled
+              thirdPartyCookiesEnabled
+              incognito={false}
+              onNavigationStateChange={(s) => onNav(s.url)}
+              originWhitelist={['https://*']}
+              onShouldStartLoadWithRequest={(r) => {
+                if (r.isTopFrame === false || allowed(r.url)) return true;
+                if (/^https?:/i.test(r.url)) Linking.openURL(r.url).catch(() => {});
+                return false;
+              }}
+              setSupportMultipleWindows={false}
+              style={{ flex: 1, backgroundColor: '#fff' }}
+              startInLoadingState
+              renderLoading={() => <View style={[StyleSheet.absoluteFill, { backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }]}><ActivityIndicator color={C.roseSoft} /></View>}
+            />
+          </View>
+          <Text style={{ color: C.text2, fontSize: 13, lineHeight: 19, marginTop: 12, paddingHorizontal: 4 }}>
+            You sign in on YouTube&apos;s own page. KokilaMusic never sees your password; it keeps only the session on this device.
+          </Text>
+          <View style={[st.frame, { flex: 0, marginTop: 12 }]}>
+            <Row first icon="desktopcomputer" title="Send sign-ins from desktop" sub="Already signed in on your computer" onPress={() => setManual(true)} />
+            <Row icon="square.and.arrow.down" title="Import from a browser" sub="Paste the YouTube cookie header" onPress={() => setManual(true)} />
+          </View>
+        </View>
+      )}
+      {busy ? (
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center' }]}>
+          <ActivityIndicator color={C.roseSoft} />
+          <Text style={{ color: C.text, marginTop: 10 }}>Finishing sign-in…</Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const MONO = Platform.select({ ios: 'Menlo', default: 'monospace' });
+
+const st = StyleSheet.create({
+  frame: { flex: 1, borderRadius: 22, overflow: 'hidden', backgroundColor: C.card, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,.12)' },
+  frameBar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 40, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(255,255,255,.1)' },
+});

@@ -1,56 +1,73 @@
-# Welcome to your Expo app 👋
+# KokilaMusic
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+An unofficial YouTube Music client for Android and iPhone, built with Expo SDK 58 by [Sai](https://github.com/reachsaichandan-wq). There is no server of its own: the app talks straight to YouTube Music and to the services you turn on in Settings.
 
-## Get started
+## Download
 
-1. Install dependencies
+Builds are published on the [Releases](https://github.com/reachsaichandan-wq/KokilaMusic/releases) page:
 
-   ```bash
-   npm install
-   ```
+- **Android:** install the `.apk`.
+- **iPhone:** sideload the unsigned `.ipa` with AltStore or SideStore.
 
-2. Start the app
+Fixes arrive as over-the-air updates; the app shows a banner when one is ready.
 
-   ```bash
-   npx expo start
-   ```
+## Run it
 
-In the output, you'll find options to open the app in a
+The app uses native modules (background audio, picture-in-picture, the WebKit cookie reader for sign-in), so it needs a **development build**. Expo Go will not work.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```powershell
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+```powershell
+npx eas-cli@latest build --profile development --platform android
+```
 
-### Other setup steps
+Install the build, then start the dev server:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```powershell
+npx expo start --dev-client
+```
 
-## Learn more
+## Where things live
 
-To learn more about developing your project with Expo, look at the following resources:
+| Area | Files |
+| --- | --- |
+| YouTube Music (browse, search, streams) | `src/lib/yt/client.ts`, `normalize.ts`, `evaluator.tsx` |
+| Playback queue, lock screen, SponsorBlock skip, scrobbles | `src/lib/player.ts` |
+| Music videos, mini player, picture-in-picture | `src/components/video-overlay.tsx`, `src/lib/video.ts` |
+| Local library, playlists, history, stats, backup | `src/lib/db.ts` (SQLite) |
+| Lyrics (LRCLIB, YouTube) | `src/lib/lyrics.ts` |
+| SponsorBlock, Return YouTube Dislike, Last.fm, AI | `src/lib/services.ts` |
+| Listen Together | `src/lib/together.ts`, `src/components/together-bridge.tsx` |
+| Downloads | `src/lib/downloads.ts` |
+| Launch animation | `src/components/launch-splash.tsx`, `scripts/fit-splash-note.py` |
+| Screens | `src/app/` |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Builds and updates
 
-## Join the community
+```powershell
+npx eas-cli build -p android --profile production
+```
 
-Join our community of developers creating universal apps.
+```powershell
+npx eas-cli build -p ios --profile sideload
+```
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```powershell
+npx eas-cli update --channel production --platform android --message "..."
+```
+
+## Checks
+
+```powershell
+npx tsc --noEmit
+```
+
+```powershell
+npx expo lint
+```
+
+## License
+
+GPL-3.0, see `LICENSE`. Not affiliated with Google or YouTube.

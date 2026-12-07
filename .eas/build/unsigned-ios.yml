@@ -1,0 +1,32 @@
+# Unsigned iOS .ipa for sideloading (AltStore / SideStore re-sign it with the user's Apple ID).
+# Used by the "sideload" profile in eas.json. No Apple credentials are needed or uploaded.
+build:
+  name: Unsigned iOS IPA
+  steps:
+    - eas/checkout
+    - eas/install_node_modules
+    - eas/prebuild
+    - eas/configure_eas_update
+    - run:
+        name: Install pods
+        working_directory: ./ios
+        command: pod install
+    - run:
+        name: Build unsigned archive
+        command: |
+          set -eo pipefail
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "Workspace $WS scheme $SCHEME"
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 80
+          mkdir -p build/Payload
+          cp -R build/App.xcarchive/Products/Applications/*.app build/Payload/
+          (cd build && zip -qry KokilaMusic-unsigned.ipa Payload)
+          ls -la build
+    - eas/upload_artifact:
+        name: Upload IPA
+        inputs:
+          type: application-archive
+          path: build/KokilaMusic-unsigned.ipa

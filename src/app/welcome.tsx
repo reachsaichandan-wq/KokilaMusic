@@ -9,7 +9,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '@/components/text';
 import { BlurContent, BlurScope, Floating, Glass, Icon } from '@/components/ui';
 import { C } from '@/constants/theme';
+import { useLoad } from '@/lib/hooks';
 import { useSettings } from '@/lib/settings';
+import { newReleases } from '@/lib/yt/client';
 
 // Album-art style tiles for the drifting mosaic (the design's gradient covers).
 const ART: [string, string][] = [
@@ -30,6 +32,15 @@ const done = () => useSettings.getState().set('onboarded', true);
 /** Welcome.dc.html: drifting art mosaic, headline, three highlights, sign-in or continue. */
 export default function Welcome() {
   const insets = useSafeAreaInsets();
+  // Real covers for the mosaic: this week's new albums (works signed out). The gradients show
+  // underneath while they load, and stay if there is no connection.
+  const { data: covers } = useLoad(
+    () =>
+      newReleases()
+        .then((shelves) => [...new Set(shelves.flatMap((sh) => sh.items.map((i) => i.thumb)).filter(Boolean))].slice(0, 20))
+        .catch(() => [] as string[]),
+    [],
+  );
   // The sign-in screen closes to Home (replace) when there is nothing behind it.
   const signIn = (paste?: boolean) => {
     done();
@@ -46,7 +57,7 @@ export default function Welcome() {
         <BlurContent>
           <View pointerEvents="none" style={st.mosaic}>
             {[0, 1, 2, 3].map((k) => (
-              <Column key={k} k={k} />
+              <Column key={k} k={k} covers={covers ?? []} />
             ))}
           </View>
           <LinearGradient pointerEvents="none" colors={['rgba(6,6,10,.35)', 'rgba(6,6,10,.55)', C.ink]} locations={[0, 0.45, 1]} style={st.fade} />
@@ -95,7 +106,7 @@ export default function Welcome() {
   );
 }
 
-function Column({ k }: { k: number }) {
+function Column({ k, covers }: { k: number; covers: string[] }) {
   const y = useSharedValue(0);
   useEffect(() => {
     y.set(withRepeat(withTiming(1, { duration: (22 + k * 3) * 1000, easing: Easing.linear }), -1, true));
@@ -103,9 +114,14 @@ function Column({ k }: { k: number }) {
   const sty = useAnimatedStyle(() => ({ transform: [{ translateY: (k % 2 ? 1 : -1) * y.value * 90 }] }));
   return (
     <Animated.View style={[{ flex: 1, gap: 10, marginTop: OFFSETS[k] }, sty]}>
-      {ART.slice(k * 5, k * 5 + 5).map((c, i) => (
-        <LinearGradient key={i} colors={c} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} />
-      ))}
+      {ART.slice(k * 5, k * 5 + 5).map((c, i) => {
+        const uri = covers[k * 5 + i];
+        return (
+          <LinearGradient key={i} colors={c} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ width: '100%', aspectRatio: 1, borderRadius: 18, overflow: 'hidden' }}>
+            {uri ? <Image source={{ uri: hiRes(uri) }} style={StyleSheet.absoluteFill} contentFit="cover" transition={400} /> : null}
+          </LinearGradient>
+        );
+      })}
     </Animated.View>
   );
 }
@@ -124,3 +140,6 @@ const st = StyleSheet.create({
   foot: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   desktop: { height: 44, flexDirection: 'row', alignItems: 'center', gap: 6 },
 });
+
+/** YouTube thumbnails carry their size in the URL (=w120-h120…); ask for one sharp at tile size. */
+const hiRes = (u: string) => u.replace(/=w\d+-h\d+/, '=w360-h360');

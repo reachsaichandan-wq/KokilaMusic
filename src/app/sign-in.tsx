@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, TextInput } from '@/components/text';
@@ -17,6 +17,13 @@ const YTM = 'https://music.youtube.com';
 // The sign-in page may only move between Google's own sign-in and YouTube hosts; anything else
 // (help links, ads, third-party sites) opens in the system browser, outside this cookie jar.
 const ALLOWED = /^(?:[a-z0-9-]+\.)*(?:google\.[a-z.]{2,6}|youtube\.com|gstatic\.com|googleusercontent\.com|ggpht\.com|googleapis\.com|recaptcha\.net)$/i;
+const isYouTube = (url: string) => {
+  try {
+    return /(^|\.)youtube\.com$/i.test(new URL(url).hostname);
+  } catch {
+    return false;
+  }
+};
 const allowed = (url: string) => {
   if (url === 'about:blank') return true;
   try {
@@ -44,6 +51,7 @@ export default function SignIn() {
   const [manual, setManual] = useState(!native || mode === 'paste');
   const [paste, setPaste] = useState('');
   const done = useRef(false);
+  const web = useRef<ComponentRef<typeof WebView>>(null);
   // Signed out: clear any web session left behind (also by older versions' sign-out, which missed
   // a cookie store) before the page loads, so Google shows its account picker, not the old account.
   const [fresh, setFresh] = useState(false);
@@ -111,6 +119,7 @@ export default function SignIn() {
               <Text numberOfLines={1} style={{ color: C.text2, fontSize: 13, fontWeight: '600', flexShrink: 1 }}>Secure sign-in page · opened inside the app</Text>
             </View>
             {fresh ? <WebView
+              ref={web}
               source={{ uri: LOGIN }}
               sharedCookiesEnabled
               thirdPartyCookiesEnabled
@@ -118,7 +127,15 @@ export default function SignIn() {
               onNavigationStateChange={(s) => onNav(s.url)}
               originWhitelist={['https://*']}
               onShouldStartLoadWithRequest={(r) => {
-                if (r.isTopFrame === false || allowed(r.url)) return true;
+                if (r.isTopFrame === false) return true;
+                // A tapped YouTube link (e.g. "Continue" on Google's security check-up) is a universal
+                // link: iOS hands it to the installed YouTube / YouTube Music app and the sign-in never
+                // finishes here. iOS only does that for taps, so load the same page from script instead.
+                if (Platform.OS === 'ios' && r.navigationType === 'click' && isYouTube(r.url)) {
+                  web.current?.injectJavaScript(`window.location.href = ${JSON.stringify(r.url)}; true;`);
+                  return false;
+                }
+                if (allowed(r.url)) return true;
                 if (/^https?:/i.test(r.url)) Linking.openURL(r.url).catch(() => {});
                 return false;
               }}

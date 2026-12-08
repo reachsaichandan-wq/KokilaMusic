@@ -9,7 +9,7 @@ import { Art, Button, FieldRow, Group, IconButton, Row } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { addToQueue, usePlayer } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
-import { approve, approveSuggestion, createRoom, disconnect, isHost, joinRoom, kick, reject, rejectSuggestion, roomLink, transferHost, useTogether } from '@/lib/together';
+import { approve, approveSuggestion, createRoom, disconnect, joinRoom, kick, reject, rejectSuggestion, roomLink, transferHost, useTogether } from '@/lib/together';
 import { artistNames } from '@/lib/types';
 
 export default function Together() {
@@ -19,7 +19,9 @@ export default function Together() {
   const cur = usePlayer((x) => x.current);
   const [typed, setCode] = useState<string | null>(null);
   const code = typed ?? params.code ?? '';
-  const host = isHost();
+  // From the subscribed state, not isHost(): React Compiler caches a no-argument call made during
+  // render, so the screen would keep the answer from before the room existed.
+  const host = !!t.userId && t.userId === t.hostId;
 
   if (!s.togetherEnabled) {
     return (

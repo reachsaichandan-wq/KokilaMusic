@@ -85,12 +85,37 @@ export default function SignIn() {
     }
   };
 
+  /** Times this page was sent back to Google's passive sign-in (see onNav); capped so it can't loop. */
+  const nudges = useRef(0);
+  const nudging = useRef(false);
+
   const onNav = async (url: string) => {
-    if (!url.startsWith(YTM)) return;
+    if (!native || done.current) return;
+    let host = '';
     try {
-      if (!native) return;
-      const header = await native.getCookieHeader(YTM, { iosCookieStore: 'webKit' });
-      await finish(header);
+      host = new URL(url).hostname;
+    } catch {
+      return;
+    }
+    if (host === 'accounts.google.com') nudging.current = false; // the nudge arrived
+    const onYtm = url.startsWith(YTM);
+    // Some flows (account recovery, security check-up, "update password") finish on Google's account
+    // page, and its Continue opens music.youtube.com still signed out: Google has the session but
+    // YouTube never got its cookies, so the user had to find YouTube Music's own Sign in button.
+    if (!onYtm && host !== 'myaccount.google.com') return;
+    try {
+      if (onYtm) {
+        const header = await native.getCookieHeader(YTM, { iosCookieStore: 'webKit' });
+        if (/SAPISID=/.test(header)) return await finish(header);
+      }
+      if (nudging.current || nudges.current >= 3) return;
+      // Signed in to Google but not to YouTube: the passive ServiceLogin hands the Google session to
+      // YouTube without showing anything and comes back to music.youtube.com, where it is captured.
+      const google = await native.getCookieHeader('https://accounts.google.com', { iosCookieStore: 'webKit' });
+      if (!/(?:^|;\s*)(?:__Secure-1PSID|SID)=/.test(google)) return;
+      nudges.current += 1;
+      nudging.current = true;
+      web.current?.injectJavaScript(`window.location.replace(${JSON.stringify(LOGIN)}); true;`);
     } catch (e) {
       setErr(`Could not read the session: ${e instanceof Error ? e.message : String(e)}`);
     }

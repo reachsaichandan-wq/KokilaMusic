@@ -26,7 +26,15 @@ export function UpdateBanner() {
   }, [show, anim]);
 
   if (!show) return null;
-  const list = changes ?? (message ? [{ icon: 'sparkles', text: message }] : [{ icon: 'sparkles', text: 'Fixes and improvements' }]);
+  // This update's own note (`eas update --message`) first: it is written fresh for every push, while
+  // the app.json list is only a fallback and can lag behind. One line per sentence or line break.
+  const fromMessage = message
+    ?.split(/\n+|\.\s+(?=[A-Z])/)
+    .map((t) => t.trim().replace(/\.$/, ''))
+    .filter(Boolean)
+    .slice(0, 8)
+    .map((text) => ({ icon: 'sparkles', text }));
+  const list = fromMessage?.length ? fromMessage : (changes ?? [{ icon: 'sparkles', text: 'Fixes and improvements' }]);
   const cardW = Math.min(width - 40, 380);
   const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
 

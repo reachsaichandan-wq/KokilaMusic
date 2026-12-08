@@ -35,9 +35,12 @@ export default function Home() {
   const { data, error, loading, reload, set: setData } = useLoad<HomeData>(() => home(chip), [chip, ver]);
   const ytListenAgainShelf = data?.shelves.find((x) => /listen again/i.test(x.title));
   const ytListenAgain = !!ytListenAgainShelf;
-  // Radio seed: your last finished song, else what's playing, else YouTube's Listen again.
+  // Radio seed: your last finished song, else what's playing, else YouTube's Listen again, else the
+  // first song in your own home feed. Trending is only for a feed with no songs at all, or the picks
+  // have nothing to do with what you listen to.
   const playing = usePlayer((x) => x.current?.id);
-  const seed = recent[0]?.id ?? playing ?? ytListenAgainShelf?.items.find((i) => i.kind === 'song' || i.kind === 'video')?.id;
+  const isTrack = (i: { kind: string }) => i.kind === 'song' || i.kind === 'video';
+  const seed = recent[0]?.id ?? playing ?? ytListenAgainShelf?.items.find(isTrack)?.id ?? data?.shelves.flatMap((x) => x.items).find(isTrack)?.id;
   const ytQuick = data?.shelves.find((x) => /quick picks/i.test(x.title));
   // Quick picks are for signed-in listeners only. If YouTube's feed lacks them, build them from a radio.
   const guest = !name;

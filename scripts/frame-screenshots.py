@@ -80,9 +80,9 @@ def text(d: ImageDraw.ImageDraw, top: int, title: str, sub: str):
 def card(shot: Image.Image, title: str, sub: str, kind: str) -> Image.Image:
     img = background().convert('RGBA')
     if kind == 'tilt':
-        p = phone(shot, 860).rotate(-24, expand=True, resample=Image.BICUBIC)
+        p = phone(shot, 640).rotate(-22, expand=True, resample=Image.BICUBIC)
         s, pad = shadow(p, 46, 120)
-        x, y = (W - p.width) // 2 + 90, -170
+        x, y = (W - p.width) // 2, 70
         img.alpha_composite(s, (x - pad + 30, y - pad + 50))
         img.alpha_composite(p, (x, y))
         # Soft white fade so the text stays readable over the phone.

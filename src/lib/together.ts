@@ -169,6 +169,11 @@ let sessionToken = '';
 let wantRoom = false;
 let retries = 0;
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
+/** When the server last sent anything (pongs included). A socket iOS froze in the background can
+ *  still say OPEN while nothing arrives, so silence is what tells us it is dead. */
+let lastRx = 0;
+const PING_MS = 10_000;
+const STALE_MS = 25_000;
 type Handler = (msg: { type: string; payload: Record<string, any> }) => void;
 let onRemote: Handler | null = null;
 
@@ -200,12 +205,18 @@ function open(first: () => void) {
     if (ws !== sock) return;
     send('client_capabilities', { supportsProtobuf: true, supportsCompression: true, clientVersion: 'simp-ios/1.0' });
     first();
+    lastRx = Date.now();
     if (ping) clearInterval(ping);
-    ping = setInterval(() => send('ping', { clientTime: Date.now(), sequence: ++seq }), 15000);
+    ping = setInterval(() => {
+      if (ws !== sock) return;
+      if (Date.now() - lastRx > STALE_MS) return resume(); // nothing heard for too long: the socket is dead
+      send('ping', { clientTime: Date.now(), sequence: ++seq });
+    }, PING_MS);
     send('ping', { clientTime: Date.now(), sequence: ++seq });
   };
   sock.onmessage = (e) => {
     if (ws !== sock) return;
+    lastRx = Date.now();
     try { handle(unframe(e.data as ArrayBuffer)); } catch { /* malformed frame */ }
   };
   sock.onerror = () => {
@@ -239,14 +250,31 @@ function scheduleReconnect() {
   }, delay);
 }
 
-// Coming back to the app: iOS closes sockets in the background, so reconnect right away.
-AppState.addEventListener('change', (a) => {
-  if (a !== 'active' || !wantRoom || st().status !== 'in_room') return;
-  if (ws && ws.readyState <= WebSocket.OPEN) return;
+/** Drops the current socket and resumes the session on a new one right away. The server then
+ *  sends the room as it is now (who is in it) and, to the host, every join request still waiting. */
+function resume() {
+  if (!wantRoom || st().status !== 'in_room' || !sessionToken) return;
   if (retryTimer) clearTimeout(retryTimer);
   retryTimer = null;
   retries = 0;
+  if (ping) clearInterval(ping);
+  ping = null;
+  const old = ws;
+  ws = null;
+  old?.close();
+  put({ reconnecting: true });
   open(() => send('reconnect', { sessionToken }));
+}
+
+// Coming back to the app: iOS closes or freezes sockets in the background, and a frozen one still
+// looks open. Resume unless the server was heard from moments ago.
+AppState.addEventListener('change', (a) => {
+  if (a !== 'active' || !wantRoom || st().status !== 'in_room') return;
+  if (ws && ws.readyState === WebSocket.OPEN && Date.now() - lastRx < 8_000) {
+    send('ping', { clientTime: Date.now(), sequence: ++seq });
+    return;
+  }
+  resume();
 });
 
 function handle(m: { type: string; payload: Record<string, any> }) {
@@ -271,7 +299,8 @@ function handle(m: { type: string; payload: Record<string, any> }) {
       sessionToken = p.sessionToken ?? sessionToken;
       retries = 0;
       const members: Member[] = p.state?.users ?? [];
-      put({ status: 'in_room', reconnecting: false, error: undefined, roomCode: p.roomCode ?? p.state?.roomCode, userId: p.userId, hostId: p.state?.hostId ?? (p.isHost ? p.userId : st().hostId), members: members.length ? members : st().members });
+      // The server re-sends every join request still waiting, so start that list over.
+      put({ status: 'in_room', reconnecting: false, error: undefined, roomCode: p.roomCode ?? p.state?.roomCode, userId: p.userId, hostId: p.state?.hostId ?? (p.isHost ? p.userId : st().hostId), members: members.length ? members : st().members, requests: [] });
       log(back ? 'Reconnected' : 'Joined room');
       break;
     }
@@ -280,11 +309,15 @@ function handle(m: { type: string; payload: Record<string, any> }) {
       put({ status: 'error', error: p.reason || 'The host declined' });
       return;
     case 'join_request':
-      put({ requests: [...st().requests, { userId: p.userId, username: p.username }] });
+      put({ requests: [...st().requests.filter((r) => r.userId !== p.userId), { userId: p.userId, username: p.username }] });
+      log(`${p.username} wants to join`);
       return;
     case 'user_joined':
     case 'user_reconnected':
-      put({ members: [...st().members.filter((x) => x.userId !== p.userId), { userId: p.userId, username: p.username, isConnected: true }] });
+      put({
+        members: [...st().members.filter((x) => x.userId !== p.userId), { userId: p.userId, username: p.username, isConnected: true }],
+        requests: st().requests.filter((r) => r.userId !== p.userId),
+      });
       log(`${p.username} ${m.type === 'user_joined' ? 'joined' : 'is back'}`);
       break; // the host re-sends what is playing for the newcomer
     case 'user_left':

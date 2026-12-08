@@ -89,6 +89,10 @@
           "text": "Listen Together button in the player"
         },
         {
+          "icon": "person.2.fill",
+          "text": "Listen Together: people who join show up for the host right away"
+        },
+        {
           "icon": "ellipsis",
           "text": "The player's ⋯ menu and Save work again"
         },

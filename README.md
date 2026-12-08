@@ -54,25 +54,22 @@
 ## Screenshots
 
 <p align="center">
-  <img src="docs/screenshots/01-home.jpg" width="200" alt="Home">
-  <img src="docs/screenshots/02-home-scrolled.jpg" width="200" alt="Home, song mixes">
-  <img src="docs/screenshots/03-mixes.jpg" width="200" alt="Mixes">
-  <img src="docs/screenshots/04-charts.jpg" width="200" alt="Charts">
+  <img src="docs/screenshots/01-home.jpg" width="24%" alt="Free and no ads">
+  <img src="docs/screenshots/02-now-playing.jpg" width="24%" alt="Now Playing">
+  <img src="docs/screenshots/03-lyrics.jpg" width="24%" alt="Synced lyrics">
+  <img src="docs/screenshots/04-dynamic-island-expanded.jpg" width="24%" alt="Dynamic Island">
 </p>
 <p align="center">
-  <img src="docs/screenshots/09-now-playing.jpg" width="200" alt="Now Playing">
-  <img src="docs/screenshots/10-lyrics.jpg" width="200" alt="Synced lyrics">
-  <img src="docs/screenshots/11-queue.jpg" width="200" alt="Queue and most played">
-  <img src="docs/screenshots/08-search.jpg" width="200" alt="Search">
+  <img src="docs/screenshots/05-search.jpg" width="24%" alt="Search">
+  <img src="docs/screenshots/06-library.jpg" width="24%" alt="Library">
+  <img src="docs/screenshots/07-queue.jpg" width="24%" alt="Queue and most played">
+  <img src="docs/screenshots/08-mixes.jpg" width="24%" alt="Mixes">
 </p>
 <p align="center">
-  <img src="docs/screenshots/05-library.jpg" width="200" alt="Library">
-  <img src="docs/screenshots/06-wrapped.jpg" width="200" alt="Wrapped">
-  <img src="docs/screenshots/07-wrapped-minutes.jpg" width="200" alt="Wrapped minutes">
-</p>
-<p align="center">
-  <img src="docs/screenshots/12-dynamic-island.jpg" width="200" alt="Dynamic Island">
-  <img src="docs/screenshots/13-dynamic-island-expanded.jpg" width="200" alt="Dynamic Island expanded">
+  <img src="docs/screenshots/09-charts.jpg" width="24%" alt="Charts">
+  <img src="docs/screenshots/10-wrapped.jpg" width="24%" alt="Wrapped">
+  <img src="docs/screenshots/11-wrapped-minutes.jpg" width="24%" alt="Minutes listened">
+  <img src="docs/screenshots/12-dynamic-island-compact.jpg" width="24%" alt="Background play">
 </p>
 
 ## Install

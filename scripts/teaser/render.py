@@ -25,7 +25,7 @@ INK = (8, 5, 12)
 WHITE = (255, 255, 255)
 
 # Voiceover lines and where they start (seconds).
-VO_AT = [0.35, 4.1, 8.1, 12.4, 30.2, 34.3, 38.4, 45.0, 56.2, 16.25]
+VO_AT = [0.35, 4.1, 7.7, 12.7, 30.2, 34.3, 38.4, 45.0, 55.8, 16.25]
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else Path('.')
 WORK = Path(sys.argv[2]) if len(sys.argv) > 2 else Path('.')

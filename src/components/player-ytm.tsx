@@ -14,6 +14,7 @@ import { useTrack } from '@/components/scrubber';
 import { Text } from '@/components/text';
 import { Icon } from '@/components/ui';
 import { useLoad } from '@/lib/hooks';
+import { useTogether } from '@/lib/together';
 import { useTiltFullscreen } from '@/lib/tilt-fullscreen';
 import {
   addToQueue,
@@ -53,6 +54,7 @@ const setStaysActive = (pl: VideoPlayer) => { pl.staysActiveInBackground = true;
 
 export function YtmPlayer({ m }: { m: PlayerModel }) {
   const dock = useDock();
+  const room = useTogether((s) => s.status);
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const cur = m.cur!;
@@ -143,6 +145,7 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
       {/* Header */}
       <View style={{ position: 'absolute', top: headerTop, left: 8, right: 8, height: 52, flexDirection: 'row', alignItems: 'center' }}>
         <Tap icon="chevron.down" label="Close player" onPress={dock.dismiss} />
+        <Tap icon={room === 'in_room' ? 'person.2.fill' : 'person.2'} label={room === 'in_room' ? 'Listen Together, in a room' : 'Listen Together'} dot={room === 'in_room'} onPress={() => router.push('/together')} />
         <View style={{ flex: 1 }} />
         {Platform.OS === 'ios' ? (
           <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="AirPlay">

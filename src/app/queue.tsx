@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { FlatList, Pressable, View } from 'react-native';
 import { Text } from '@/components/text';
 
-import { openActions } from '@/components/media';
+import { openActions, TrackActionsHost } from '@/components/media';
 import { Art, Icon, IconButton } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { clearUpcoming, moveInQueue, removeFromQueue, skipTo, toggleShuffle, upcoming, usePlayer } from '@/lib/player';
@@ -60,6 +60,7 @@ export default function Queue() {
         }}
       />
       </View>
+      <TrackActionsHost />
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { openActions, openPlaylistPicker } from '@/components/media';
+import { openActions, openPlaylistPicker, TrackActionsHost } from '@/components/media';
 import { AuroraPlayer } from '@/components/player-aurora';
 import { DragToMini, useDock } from '@/components/player-drag';
 import { PosterPlayer } from '@/components/player-poster';
@@ -32,7 +32,13 @@ export default function Player() {
       </View>
     );
   }
-  return <DragToMini><Style m={m} style={style} /></DragToMini>;
+  return (
+    <>
+      <DragToMini><Style m={m} style={style} /></DragToMini>
+      {/* The song menu has to open from this screen: it is a modal over the app. */}
+      <TrackActionsHost />
+    </>
+  );
 }
 
 function Style({ m, style }: { m: PlayerModel; style: string }) {

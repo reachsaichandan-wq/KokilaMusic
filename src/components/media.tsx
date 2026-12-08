@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { useEffect, useId } from 'react';
 
 import { VideoAccessory } from '@/components/video-accessory';
 import { openVideoById, useVideo } from '@/lib/video';
@@ -104,8 +105,25 @@ export const openVideo = (i: { id: string; title: string; thumb?: string; artist
 export const openActions = (track: Track, extra?: SheetAction[]) => useSheet.setState({ track, extra });
 export const openPlaylistPicker = (tracks: Track[]) => useSheet.setState({ playlistPicker: tracks, track: undefined });
 
+/** Hosts that can show the song menu, newest last. */
+const useHosts = create<{ ids: string[] }>(() => ({ ids: [] }));
+
+/**
+ * The song menu and playlist picker. iOS can't present a Modal from a screen that another modal
+ * (the player, the queue sheet) is covering, so those screens mount their own host; only the
+ * newest mounted host shows the menu.
+ */
 export function TrackActionsHost() {
-  const { track, extra, playlistPicker } = useSheet();
+  const id = useId();
+  useEffect(() => {
+    useHosts.setState((s) => ({ ids: [...s.ids, id] }));
+    return () => useHosts.setState((s) => ({ ids: s.ids.filter((x) => x !== id) }));
+  }, [id]);
+  const top = useHosts((s) => s.ids[s.ids.length - 1] === id);
+  const sheet = useSheet();
+  const track = top ? sheet.track : undefined;
+  const extra = sheet.extra;
+  const playlistPicker = top ? sheet.playlistPicker : undefined;
   const liked = track ? isLiked(track.id) : false;
   const room = useTogether((s) => s.status);
   const close = () => useSheet.setState({ track: undefined, extra: undefined });

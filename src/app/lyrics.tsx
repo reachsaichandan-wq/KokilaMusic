@@ -14,6 +14,7 @@ import { useLoad } from '@/lib/hooks';
 import { useSettings } from '@/lib/settings';
 import { artistNames } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 export default function LyricsScreen() {
   const insets = useSafeAreaInsets();
   const cur = usePlayer((s) => s.current);
@@ -38,19 +39,19 @@ export default function LyricsScreen() {
       {cur ? <Image source={{ uri: cur.thumb }} blurRadius={70} style={{ position: 'absolute', inset: 0, opacity: 0.6 } as any} /> : null}
       <LinearGradient colors={['rgba(6,6,10,.4)', 'rgba(6,6,10,.85)']} style={{ position: 'absolute', inset: 0 } as any} />
       <View style={{ paddingTop: insets.top + 6, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <IconButton name="chevron.down" label="Close lyrics" onPress={() => router.back()} />
+        <IconButton name="chevron.down" label={tr('Close lyrics')} onPress={() => router.back()} />
         <View style={{ flex: 1 }}>
           <Text style={{ color: C.text, fontWeight: '800', fontSize: 16 }} numberOfLines={1}>{cur?.title}</Text>
           <Text style={{ color: C.text2, fontSize: 13 }} numberOfLines={1}>{cur ? artistNames(cur.artists) : ''}{lyrics ? ` · ${lyrics.source}${lyrics.synced ? ' · synced' : ''}` : ''}</Text>
         </View>
-        {lyrics ? <IconButton name="square.and.arrow.up" label="Share lyrics" onPress={() => router.push('/share-lyrics')} /> : null}
-        {lyrics ? <IconButton name="clock" label="Sync lyrics" onPress={() => router.push('/lyrics-editor')} /> : null}
-        <IconButton name={playing ? 'pause.fill' : 'play.fill'} label={playing ? 'Pause' : 'Play'} onPress={togglePlay} />
+        {lyrics ? <IconButton name="square.and.arrow.up" label={tr('Share lyrics')} onPress={() => router.push('/share-lyrics')} /> : null}
+        {lyrics ? <IconButton name="clock" label={tr('Sync lyrics')} onPress={() => router.push('/lyrics-editor')} /> : null}
+        <IconButton name={playing ? 'pause.fill' : 'play.fill'} label={playing ? tr('Pause') : tr('Play')} onPress={togglePlay} />
       </View>
 
       <ScrollView ref={scroller} contentContainerStyle={{ padding: 24, paddingBottom: 260 }}>
-        {lyrics === undefined ? <Loading label="Finding lyrics" /> : null}
-        {lyrics === null ? <Empty icon="quote.bubble" title="No lyrics found" body="Sources are tried in the order set in Settings › Lyrics." action={<Button kind="glass" label="Search again" onPress={() => setForced((n) => n + 1)} />} /> : null}
+        {lyrics === undefined ? <Loading label={tr('Finding lyrics')} /> : null}
+        {lyrics === null ? <Empty icon="quote.bubble" title={tr('No lyrics found')} body={tr('Sources are tried in the order set in Settings › Lyrics.')} action={<Button kind="glass" label={tr('Search again')} onPress={() => setForced((n) => n + 1)} />} /> : null}
         {lyrics?.lines.map((l, i) => {
           const on = i === active;
           const past = lyrics.synced && i < active;

@@ -17,11 +17,12 @@ import { playQueue, usePlayer } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
 import { home, quickPicks, type HomeData } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 const KIND_LABEL: Record<string, string> = { artist: 'Artist', album: 'Album', playlist: 'Playlist', podcast: 'Podcast' };
 
 const greeting = () => {
   const h = new Date().getHours();
-  return h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  return h < 5 ? tr('Good night') : h < 12 ? tr('Good morning') : h < 18 ? tr('Good afternoon') : tr('Good evening');
 };
 
 export default function Home() {
@@ -87,24 +88,24 @@ export default function Home() {
         {/* Main.dc.html backdrop: blurred artwork, a pink-orange glow, fading into ink. */}
         <ArtBackdrop uri={backdrop} />
 
-        {quick ? <ShelfView shelf={{ ...quick, subtitle: quick.subtitle ?? 'Let’s start with a radio' }} /> : null}
+        {quick ? <ShelfView shelf={{ ...quick, subtitle: quick.subtitle ?? tr('Let’s start with a radio') }} /> : null}
 
         {!ytListenAgain && (recent.length || saved.length) ? (
           <View>
-            <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.4, marginHorizontal: 16, marginTop: 22, marginBottom: 10 }}>Listen again</Text>
+            <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.4, marginHorizontal: 16, marginTop: 22, marginBottom: 10 }}>{tr('Listen again')}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
               {recent.slice(0, 6).map((t, i) => (
-                <Pressable key={t.id} onPress={() => playQueue(recent, i, 'Listen again')} style={{ width: 128 }} accessibilityRole="button" accessibilityLabel={t.title}>
+                <Pressable key={t.id} onPress={() => playQueue(recent, i, tr('Listen again'))} style={{ width: 128 }} accessibilityRole="button" accessibilityLabel={t.title}>
                   <Art uri={t.thumb} size={128} radius={12} />
                   <Text numberOfLines={1} style={{ color: C.text, fontSize: 13, fontWeight: '700', marginTop: 6 }}>{t.title}</Text>
-                  <Text numberOfLines={1} style={{ color: C.text2, fontSize: 12 }}>Song · {artistNames(t.artists)}</Text>
+                  <Text numberOfLines={1} style={{ color: C.text2, fontSize: 12 }}>{tr('Song · {artistNames}', { artistNames: artistNames(t.artists) })}</Text>
                 </Pressable>
               ))}
               {saved.map((it) => (
                 <Pressable key={it.id} onPress={() => openItem(it)} style={{ width: 128 }} accessibilityRole="button" accessibilityLabel={it.title}>
                   <Art uri={it.thumb} size={128} radius={12} round={it.kind === 'artist'} />
                   <Text numberOfLines={1} style={{ color: C.text, fontSize: 13, fontWeight: '700', marginTop: 6, textAlign: it.kind === 'artist' ? 'center' : 'left' }}>{it.title}</Text>
-                  <Text numberOfLines={1} style={{ color: C.text2, fontSize: 12, textAlign: it.kind === 'artist' ? 'center' : 'left' }}>{KIND_LABEL[it.kind] ?? 'Saved'}</Text>
+                  <Text numberOfLines={1} style={{ color: C.text2, fontSize: 12, textAlign: it.kind === 'artist' ? 'center' : 'left' }}>{KIND_LABEL[it.kind] ?? tr('Saved')}</Text>
                 </Pressable>
               ))}
             </ScrollView>
@@ -112,15 +113,15 @@ export default function Home() {
         ) : null}
 
         {error && !data ? <OfflineHome retry={reload} /> : null}
-        {loading ? <Loading label="Loading your home" /> : null}
+        {loading ? <Loading label={tr('Loading your home')} /> : null}
         {rest.map((sh, i) => (
           <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => router.push({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />
         ))}
-        {data && !data.shelves.length ? <Empty title="Nothing here yet" body="Play a few songs or sign in to get recommendations." /> : null}
+        {data && !data.shelves.length ? <Empty title={tr('Nothing here yet')} body={tr('Play a few songs or sign in to get recommendations.')} /> : null}
         {loadingMore ? <Loading /> : null}
         {data && !data.next ? (
           <View style={{ padding: 24, alignItems: 'center' }}>
-            <Button kind="glass" label="Moods & genres, charts, new releases" icon="sparkles" onPress={() => router.push('/explore')} />
+            <Button kind="glass" label={tr('Moods & genres, charts, new releases')} icon="sparkles" onPress={() => router.push('/explore')} />
           </View>
         ) : null}
       </Animated.ScrollView>
@@ -133,19 +134,19 @@ export default function Home() {
           <LinearGradient colors={['rgba(6,6,10,.98)', 'rgba(6,6,10,.96)', 'rgba(6,6,10,.9)', 'rgba(6,6,10,0)']} locations={[0, 0.7, 0.85, 1]} style={StyleSheet.absoluteFill} />
         </Animated.View>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-          <Pressable onPress={() => router.push('/settings')} accessibilityLabel={`Account: ${name || 'Listener'}`} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <Pressable onPress={() => router.push('/settings')} accessibilityLabel={tr('Account: {n}', { n: name || tr('Listener') })} style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Avatar />
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={{ color: 'rgba(255,255,255,.62)', fontSize: 13, fontWeight: '500' }}>{greeting()}</Text>
-              <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }} numberOfLines={1}>{name || 'Listener'}</Text>
+              <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }} numberOfLines={1}>{name || tr('Listener')}</Text>
             </View>
           </Pressable>
-          <IconButton name="bell" label="Notifications" onPress={() => router.push('/notifications')} />
-          <IconButton name="plus" label="Create" onPress={() => router.push('/create')} />
+          <IconButton name="bell" label={tr('Notifications')} onPress={() => router.push('/notifications')} />
+          <IconButton name="plus" label={tr('Create')} onPress={() => router.push('/create')} />
         </View>
         {chips.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, marginTop: 12 }}>
-            <Chip label="All" active={!chip} onPress={() => setChip(undefined)} />
+            <Chip label={tr('All')} active={!chip} onPress={() => setChip(undefined)} />
             {chips.map((c) => <Chip key={c.title} label={c.title} active={chip === c.title} onPress={() => setChip(chip === c.title ? undefined : c.title)} />)}
           </ScrollView>
         ) : null}
@@ -163,16 +164,16 @@ function OfflineHome({ retry }: { retry: () => void }) {
   return (
     <View style={{ paddingHorizontal: 16, marginTop: 20, gap: 18 }}>
       <Glass style={{ borderRadius: 26, padding: 20, gap: 10 }}>
-        <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>{tries ? 'Still offline' : "Can't connect"}</Text>
-        <Text style={{ color: C.text2, fontSize: 15, lineHeight: 21 }}>Check your internet connection and try again, or listen to your downloaded music.</Text>
+        <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>{tries ? tr('Still offline') : tr('Can\'t connect')}</Text>
+        <Text style={{ color: C.text2, fontSize: 15, lineHeight: 21 }}>{tr('Check your internet connection and try again, or listen to your downloaded music.')}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
-          <Button label={tries ? `Try again (${tries})` : 'Try again'} onPress={() => { setTries((t) => t + 1); retry(); }} />
-          <Button kind="glass" label="Go to downloads" onPress={() => router.push('/downloads')} />
+          <Button label={tries ? tr('Try again ({tries})', { tries: tries }) : tr('Try again')} onPress={() => { setTries((t) => t + 1); retry(); }} />
+          <Button kind="glass" label={tr('Go to downloads')} onPress={() => router.push('/downloads')} />
         </View>
       </Glass>
       {songs.length ? (
         <View>
-          <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', marginBottom: 10 }}>Downloaded</Text>
+          <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', marginBottom: 10 }}>{tr('Downloaded')}</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
             {songs.slice(0, 20).map((t, i) => (
               <Pressable key={t.id} onPress={() => playQueue(songs, i, 'Downloads')} style={{ width: 128 }}>

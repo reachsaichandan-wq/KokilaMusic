@@ -9,4 +9,4 @@ export const isExpoGo = Constants.executionEnvironment === ExecutionEnvironment.
  * plugins ran: background audio service and the cookie module both exist. Expo Go or a
  * generic dev client has neither, and touching them logs native errors.
  */
-export const isOwnBuild = !isExpoGo && TurboModuleRegistry.get('CookieManager') != null;
+export const isOwnBuild = !isExpoGo && TurboModuleRegistry?.get?.('CookieManager') != null;

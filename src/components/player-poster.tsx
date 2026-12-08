@@ -18,6 +18,7 @@ import { artistNames } from '@/lib/types';
 import { describeStream } from '@/lib/yt/client';
 
 
+import { tr } from '@/lib/i18n';
 /** Asks Google's image CDN for a large square; video thumbnails get the 720p frame. */
 export const hiRes = (u?: string) =>
   !u ? u : /=w\d+-h\d+/.test(u) ? u.replace(/=w\d+-h\d+[^&?]*/, '=w1080-h1080-l90-rj') : u.replace(/\/(hq|mq|sd)default\.jpg/, '/hq720.jpg');
@@ -73,7 +74,7 @@ export function Volume() {
         onResponderMove={(e) => setVolume(t.frac(e.nativeEvent.pageX))}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Volume"
+        accessibilityLabel={tr('Volume')}
         accessibilityValue={{ min: 0, max: 100, now: Math.round(vol * 100) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => setVolume(vol + (e.nativeEvent.actionName === 'increment' ? 0.1 : -0.1))}>
@@ -96,7 +97,7 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
   const poster = Math.round(height * 0.5);
   const fade = Math.round(poster * 0.42);
   const [line] = m.lyricPreview;
-  const device = Device.modelName ?? 'This phone';
+  const device = Device.modelName ?? tr('This phone');
 
   // Drag the whole player down to close it; swipe the cover sideways to change song.
   const { dismiss } = useDock();
@@ -122,7 +123,7 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
       <Image source={{ uri: cur.thumb }} blurRadius={45} cachePolicy="memory-disk" style={{ position: 'absolute', left: 0, top: 0, width, height }} contentFit="cover" />
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.28)' }]} />
       <Animated.View {...swipe.panHandlers} style={{ position: 'absolute', left: 0, top: 0, width, height: poster, transform: [{ translateX: dragX }] }}>
-          <Image source={{ uri: hiRes(cur.thumb) }} placeholder={{ uri: cur.thumb }} recyclingKey={cur.id} style={{ width, height: poster }} contentFit="cover" transition={250} accessibilityLabel={`Artwork, swipe for next or previous song`} />
+          <Image source={{ uri: hiRes(cur.thumb) }} placeholder={{ uri: cur.thumb }} recyclingKey={cur.id} style={{ width, height: poster }} contentFit="cover" transition={250} accessibilityLabel={tr('Artwork, swipe for next or previous song')} />
       </Animated.View>
       <PosterFade uri={cur.thumb} top={poster - fade} fade={fade} width={width} height={height} dim={0.28} />
       <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,.45)', 'rgba(0,0,0,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 90 }} />
@@ -130,13 +131,13 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
       <View style={{ flex: 1, paddingTop: insets.top + 4, paddingBottom: insets.bottom + 10 }}>
         {/* header */}
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12 }}>
-          <IconButton glass={false} name="chevron.down" size={26} color="#fff" label="Close player" onPress={dismiss} />
+          <IconButton glass={false} name="chevron.down" size={26} color="#fff" label={tr('Close player')} onPress={dismiss} />
           <View style={{ flex: 1, alignItems: 'center' }}>
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.6)', marginBottom: 6 }} />
-            <Text style={[s.shadow, { color: 'rgba(255,255,255,.8)', fontSize: 10, fontWeight: '800', letterSpacing: 1.2 }]}>PLAYING FROM</Text>
-            <Text style={[s.shadow, { color: '#fff', fontSize: 13, fontWeight: '700' }]} numberOfLines={1}>{p.queueTitle || 'Your queue'}</Text>
+            <Text style={[s.shadow, { color: 'rgba(255,255,255,.8)', fontSize: 10, fontWeight: '800', letterSpacing: 1.2 }]}>{tr('PLAYING FROM')}</Text>
+            <Text style={[s.shadow, { color: '#fff', fontSize: 13, fontWeight: '700' }]} numberOfLines={1}>{p.queueTitle || tr('Your queue')}</Text>
           </View>
-          <IconButton glass={false} name="ellipsis.vertical" size={22} color="#fff" label="More actions" onPress={() => openActions(cur)} />
+          <IconButton glass={false} name="ellipsis.vertical" size={22} color="#fff" label={tr('More actions')} onPress={() => openActions(cur)} />
         </View>
 
         <View style={{ flex: 1 }} />
@@ -150,21 +151,21 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
                 <Text style={[s.shadow, { color: 'rgba(255,255,255,.8)', fontSize: 16, marginTop: 3 }]} numberOfLines={1}>{artistNames(cur.artists)}</Text>
               </Pressable>
             </View>
-            <IconButton glass={false} name="plus.circle" size={26} color="#fff" label="Add to playlist" onPress={() => openPlaylistPicker([cur])} />
-            <IconButton glass={false} name={m.liked ? 'star.fill' : 'star'} size={25} color={m.liked ? '#FFD54F' : '#fff'} label={m.liked ? 'Remove from favorites' : 'Add to favorites'} onPress={m.like} />
+            <IconButton glass={false} name="plus.circle" size={26} color="#fff" label={tr('Add to playlist')} onPress={() => openPlaylistPicker([cur])} />
+            <IconButton glass={false} name={m.liked ? 'star.fill' : 'star'} size={25} color={m.liked ? '#FFD54F' : '#fff'} label={m.liked ? tr('Remove from favorites') : tr('Add to favorites')} onPress={m.like} />
           </View>
 
           {/* quick chips */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 12 }}>
             {p.stream ? <Chip icon="headphones" label={describeStream(p.stream)} /> : null}
             <Chip icon="speedometer" label={`${speed}×`} onPress={() => setSpeed(nextSpeed)} on={speed !== 1} />
-            <Chip icon={p.sleepAt ? 'moon.fill' : 'moon'} label={p.sleepAt ? m.sleepLabel : 'Sleep'} onPress={() => router.push('/sleep')} on={!!p.sleepAt} />
+            <Chip icon={p.sleepAt ? 'moon.fill' : 'moon'} label={p.sleepAt ? m.sleepLabel : tr('Sleep')} onPress={() => router.push('/sleep')} on={!!p.sleepAt} />
             {m.dl != null ? <Chip icon="arrow.down.circle" label={`${Math.round(m.dl * 100)}%`} /> : null}
             {p.segments.length ? <Chip icon="checkmark.circle.fill" label="SponsorBlock" /> : null}
           </View>
 
           {line ? (
-            <Pressable onPress={() => router.push('/lyrics')} style={{ marginTop: 12 }} accessibilityRole="button" accessibilityLabel={`Lyrics: ${line.text}. Open lyrics`}>
+            <Pressable onPress={() => router.push('/lyrics')} style={{ marginTop: 12 }} accessibilityRole="button" accessibilityLabel={tr('Lyrics: {text}. Open lyrics', { text: line.text })}>
               <Text style={[s.shadow, { color: '#fff', fontSize: 16, fontWeight: '700' }]} numberOfLines={1}>{line.text}</Text>
             </Pressable>
           ) : null}
@@ -176,23 +177,23 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
 
           {/* transport */}
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6 }}>
-            <IconButton glass={false} name="shuffle" color={p.shuffle ? '#FFD54F' : 'rgba(255,255,255,.75)'} label={p.shuffle ? 'Shuffle, on' : 'Shuffle, off'} onPress={toggleShuffle} />
-            <IconButton glass={false} name="backward.fill" size={34} color="#fff" label="Previous" onPress={previous} />
-            <Pressable onPress={togglePlay} accessibilityRole="button" accessibilityLabel={p.playing ? 'Pause' : 'Play'} style={({ pressed }) => [{ width: 76, height: 76, borderRadius: 38, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
+            <IconButton glass={false} name="shuffle" color={p.shuffle ? '#FFD54F' : 'rgba(255,255,255,.75)'} label={p.shuffle ? tr('Shuffle, on') : tr('Shuffle, off')} onPress={toggleShuffle} />
+            <IconButton glass={false} name="backward.fill" size={34} color="#fff" label={tr('Previous')} onPress={previous} />
+            <Pressable onPress={togglePlay} accessibilityRole="button" accessibilityLabel={p.playing ? tr('Pause') : tr('Play')} style={({ pressed }) => [{ width: 76, height: 76, borderRadius: 38, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.94 : 1 }] }]}>
               <Icon name={p.buffering ? 'hourglass' : p.playing ? 'pause.fill' : 'play.fill'} size={36} color="#111" />
             </Pressable>
-            <IconButton glass={false} name="forward.fill" size={34} color="#fff" label="Next" onPress={next} />
-            <IconButton glass={false} name={p.repeat === 'one' ? 'repeat.1' : 'repeat'} color={p.repeat === 'off' ? 'rgba(255,255,255,.75)' : '#FFD54F'} label={`Repeat, ${p.repeat}`} onPress={m.cycleRepeat} />
+            <IconButton glass={false} name="forward.fill" size={34} color="#fff" label={tr('Next')} onPress={next} />
+            <IconButton glass={false} name={p.repeat === 'one' ? 'repeat.1' : 'repeat'} color={p.repeat === 'off' ? 'rgba(255,255,255,.75)' : '#FFD54F'} label={tr('Repeat, {repeat}', { repeat: p.repeat })} onPress={m.cycleRepeat} />
           </View>
 
           <View style={{ marginTop: 6 }}><Volume /></View>
 
           {/* up next */}
           {upNext ? (
-            <Pressable onPress={() => router.push('/queue')} style={({ pressed }) => [s.next, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={`Up next: ${upNext.title}. Open queue`}>
+            <Pressable onPress={() => router.push('/queue')} style={({ pressed }) => [s.next, pressed && { opacity: 0.8 }]} accessibilityRole="button" accessibilityLabel={tr('Up next: {title}. Open queue', { title: upNext.title })}>
               <Art uri={upNext.thumb} size={38} radius={8} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ color: 'rgba(255,255,255,.7)', fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>UP NEXT</Text>
+                <Text style={{ color: 'rgba(255,255,255,.7)', fontSize: 11, fontWeight: '800', letterSpacing: 0.8 }}>{tr('UP NEXT')}</Text>
                 <Text style={{ color: '#fff', fontSize: 14, fontWeight: '600' }} numberOfLines={1}>{upNext.title} · {artistNames(upNext.artists)}</Text>
               </View>
               <Icon name="list.bullet" size={20} color="#fff" />
@@ -200,21 +201,21 @@ export function PosterPlayer({ m }: { m: PlayerModel }) {
           ) : null}
 
           {/* tools */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }} accessibilityLabel="Player tools">
-            <IconButton glass={false} name="quote.bubble" color="#fff" label="Lyrics" onPress={() => router.push('/lyrics')} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12 }} accessibilityLabel={tr('Player tools')}>
+            <IconButton glass={false} name="quote.bubble" color="#fff" label={tr('Lyrics')} onPress={() => router.push('/lyrics')} />
             <View style={s.group}>
               {[
-                { icon: 'headphones', label: 'Sound and playback', run: () => router.push('/settings/playback') },
-                { icon: 'person.2', label: 'Listen Together', run: () => router.push('/together') },
-                { icon: 'text.bubble', label: 'Comments', run: () => router.push({ pathname: '/comments', params: { id: cur.id } }) },
-                { icon: 'square.and.arrow.up', label: 'Share', run: () => m.share(cur) },
+                { icon: 'headphones', label: tr('Sound and playback'), run: () => router.push('/settings/playback') },
+                { icon: 'person.2', label: tr('Listen Together'), run: () => router.push('/together') },
+                { icon: 'text.bubble', label: tr('Comments'), run: () => router.push({ pathname: '/comments', params: { id: cur.id } }) },
+                { icon: 'square.and.arrow.up', label: tr('Share'), run: () => m.share(cur) },
               ].map((b, i) => (
                 <Pressable key={b.label} onPress={b.run} accessibilityRole="button" accessibilityLabel={b.label} style={{ width: 52, height: 44, alignItems: 'center', justifyContent: 'center', borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: 'rgba(255,255,255,.3)' }}>
                   <Icon name={b.icon} size={20} color="#fff" />
                 </Pressable>
               ))}
             </View>
-            <IconButton glass={false} name="list.bullet" color="#fff" label="Up next" onPress={() => router.push('/queue')} />
+            <IconButton glass={false} name="list.bullet" color="#fff" label={tr('Up next')} onPress={() => router.push('/queue')} />
           </View>
           <Text style={{ color: 'rgba(255,255,255,.6)', fontSize: 12, textAlign: 'center', marginTop: 8 }} numberOfLines={1}>
             <Icon name="speaker.wave.2.fill" size={11} color="rgba(255,255,255,.6)" /> {device}

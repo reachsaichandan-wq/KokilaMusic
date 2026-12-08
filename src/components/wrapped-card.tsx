@@ -9,6 +9,7 @@ import { Text } from '@/components/text';
 import type { Stats } from '@/lib/db';
 import { artistNames } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 export type CardRef = RefObject<ComponentRef<typeof View> | null>;
 
 /** Story size (9:16). Laid out at 360×640 and captured at 1080×1920. */
@@ -16,7 +17,7 @@ export const CARD_W = 360;
 export const CARD_H = 640;
 
 const hours = (ms: number) => (ms >= 3_600_000 ? `${Math.round(ms / 3_600_000)}` : `${Math.round(ms / 60_000)}`);
-const hoursUnit = (ms: number) => (ms >= 3_600_000 ? 'hours' : 'minutes');
+const hoursUnit = (ms: number) => (ms >= 3_600_000 ? tr('hours') : tr('minutes'));
 
 /**
  * The image a Wrapped is shared as: top artist, top five songs and the year's numbers on one card,
@@ -32,17 +33,17 @@ export function WrappedCard({ cardRef, s, year, onReady }: { cardRef: CardRef; s
       <View ref={cardRef} collapsable={false} style={{ width: CARD_W, height: CARD_H, overflow: 'hidden', backgroundColor: '#0b0610' }}>
         <LinearGradient colors={['#5b2a86', '#c0396b', '#1a0a14']} locations={[0, 0.55, 1]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
         <View style={{ padding: 24, flex: 1 }}>
-          <Text style={{ color: 'rgba(255,255,255,.85)', fontSize: 12, fontWeight: '800', letterSpacing: 3 }}>{`MY ${year} WRAPPED`}</Text>
+          <Text style={{ color: 'rgba(255,255,255,.85)', fontSize: 12, fontWeight: '800', letterSpacing: 3 }}>{tr('MY {year} WRAPPED', { year: year })}</Text>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 18 }}>
             {hero ? <Image source={{ uri: hero }} onLoad={onReady} style={{ width: 96, height: 96, borderRadius: top?.thumb ? 48 : 10 }} contentFit="cover" /> : null}
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 12, fontWeight: '700', letterSpacing: 1 }}>TOP ARTIST</Text>
+              <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 12, fontWeight: '700', letterSpacing: 1 }}>{tr('TOP ARTIST')}</Text>
               <Text style={{ color: '#fff', fontSize: 26, fontWeight: '900', letterSpacing: -0.5 }} numberOfLines={2}>{top?.name ?? '—'}</Text>
             </View>
           </View>
 
-          <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 12, fontWeight: '700', letterSpacing: 1, marginTop: 24, marginBottom: 6 }}>TOP SONGS</Text>
+          <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 12, fontWeight: '700', letterSpacing: 1, marginTop: 24, marginBottom: 6 }}>{tr('TOP SONGS')}</Text>
           {songs.map((x, i) => (
             <View key={x.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 50 }}>
               <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900', width: 20 }}>{i + 1}</Text>
@@ -57,10 +58,10 @@ export function WrappedCard({ cardRef, s, year, onReady }: { cardRef: CardRef; s
           <View style={{ flex: 1 }} />
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <Num big={hours(s.totalMs)} label={hoursUnit(s.totalMs)} />
-            <Num big={String(s.plays)} label="plays" />
-            <Num big={String(s.days)} label="days" />
+            <Num big={String(s.plays)} label={tr('plays')} />
+            <Num big={String(s.days)} label={tr('days')} />
           </View>
-          <Text style={{ color: 'rgba(255,255,255,.6)', fontSize: 11, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginTop: 18 }}>KOKILAMUSIC</Text>
+          <Text style={{ color: 'rgba(255,255,255,.6)', fontSize: 11, fontWeight: '700', letterSpacing: 2, textAlign: 'center', marginTop: 18 }}>{tr('KOKILAMUSIC')}</Text>
         </View>
       </View>
     </View>

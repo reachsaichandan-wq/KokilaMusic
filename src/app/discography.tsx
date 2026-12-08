@@ -9,6 +9,7 @@ import { C } from '@/constants/theme';
 import { useLoad } from '@/lib/hooks';
 import { moreShelf } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 type Tab = { title: string; browseId: string; params?: string };
 
 /** MoreAlbums.dc.html: an artist's full discography, one tab per shelf (Albums, Singles & EPs, …). */
@@ -25,7 +26,7 @@ export default function Discography() {
   return (
     <DetailScreen>
       {artist ? <Text style={{ color: C.text2, fontSize: 15, fontWeight: '600', paddingHorizontal: 16 }}>{artist}</Text> : null}
-      <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', paddingHorizontal: 16 }}>Discography</Text>
+      <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', paddingHorizontal: 16 }}>{tr('Discography')}</Text>
       {tabs.length > 1 ? (
         <View style={{ marginTop: 12 }}>
           <ChipRow items={tabs.map((t) => t.title)} active={tab?.title} onSelect={setCur} />
@@ -36,7 +37,7 @@ export default function Discography() {
       ) : !data ? (
         <Loading />
       ) : !items.length ? (
-        <Empty title="Nothing here" />
+        <Empty title={tr('Nothing here')} />
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14, paddingHorizontal: 16, marginTop: 16 }}>
           {items.map((i) => <Card key={i.id} item={i} size={size} onPress={() => openItem(i)} />)}

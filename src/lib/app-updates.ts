@@ -14,8 +14,8 @@ type UpdatesApi = typeof import('expo-updates');
 const Updates: UpdatesApi | undefined = requireOptionalNativeModule('ExpoUpdates') ? (require('expo-updates') as UpdatesApi) : undefined;
 const enabled = !!Updates?.isEnabled && !__DEV__;
 
-/** One line of a changelog; `icon` is an SF Symbol name from icon-map. */
-export type Change = { icon?: string; text: string };
+/** One line of a changelog; `icon` is an SF Symbol name from icon-map, `t` the text per language code. */
+export type Change = { icon?: string; text: string; t?: Record<string, string> };
 
 export type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'ready' | 'none' | 'error' | 'unavailable';
 
@@ -85,7 +85,13 @@ function changesOf(manifest: unknown): Change[] | undefined {
   const list = m?.extra?.expoClient?.extra?.changelog;
   if (!Array.isArray(list)) return undefined;
   const out = list
-    .map((c): Change | null => (typeof c === 'string' ? { text: c } : c && typeof c.text === 'string' ? { icon: typeof c.icon === 'string' ? c.icon : undefined, text: c.text } : null))
+    .map((c): Change | null =>
+      typeof c === 'string'
+        ? { text: c }
+        : c && typeof c.text === 'string'
+          ? { icon: typeof c.icon === 'string' ? c.icon : undefined, text: c.text, t: c.t && typeof c.t === 'object' ? (c.t as Record<string, string>) : undefined }
+          : null,
+    )
     .filter((c): c is Change => !!c && !!c.text.trim())
     .slice(0, 8);
   return out.length ? out : undefined;

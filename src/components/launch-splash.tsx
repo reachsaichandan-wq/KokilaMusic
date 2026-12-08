@@ -5,6 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequ
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { HEAD_L, HEAD_R, hasSvg, NOTE_BODY } from './splash-note-shape';
 
+import { tr } from '@/lib/i18n';
 type SvgLib = typeof import('react-native-svg');
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded only when the native module exists
 const Svg: SvgLib | null = hasSvg ? (require('react-native-svg') as SvgLib) : null;
@@ -100,7 +101,7 @@ export function LaunchSplash({ ready }: { ready: boolean }) {
       onLayout={() => SplashScreen.hideAsync().catch(() => {})}
       style={[StyleSheet.absoluteFill, { zIndex: 2000 }]}
       accessible
-      accessibilityLabel="KokilaMusic is starting"
+      accessibilityLabel={tr('KokilaMusic is starting')}
     >
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: D, height: D, borderRadius: D / 2, backgroundColor: SPLASH_BG }, circleSt]} />
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: NOTE, height: NOTE }, carrySt]}>

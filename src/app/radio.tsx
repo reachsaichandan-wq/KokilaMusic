@@ -11,6 +11,7 @@ import { playQueue } from '@/lib/player';
 import type { Track } from '@/lib/types';
 import { upNext } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 type Seed = { key: string; label: string; track: Track };
 
 /** Radio.dc.html: pick artists and songs you know; one station is tuned from all of them. */
@@ -77,20 +78,20 @@ export default function Radio() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top + 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
-        <IconButton name="xmark" label="Close" onPress={() => router.back()} />
+        <IconButton name="xmark" label={tr('Close')} onPress={() => router.back()} />
         <View style={{ flex: 1 }} />
-        <Text style={{ color: C.text2, fontSize: 14, fontWeight: '700' }}>{seeds.length} seeds</Text>
+        <Text style={{ color: C.text2, fontSize: 14, fontWeight: '700' }}>{tr('{length} seeds', { length: seeds.length })}</Text>
       </View>
       {!artists.length ? (
-        <Empty icon="radio" title="Play a few songs first" body="Radio seeds come from what you listen to on this phone." />
+        <Empty icon="radio" title={tr('Play a few songs first')} body={tr('Radio seeds come from what you listen to on this phone.')} />
       ) : (
         <>
           <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 140, gap: 12 }}>
-            <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8 }}>Build a radio</Text>
-            <Text style={{ color: C.text2, fontSize: 15, lineHeight: 21 }}>Pick artists and songs. We tune one endless station from them.</Text>
-            <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginTop: 14 }}>ARTISTS</Text>
+            <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', letterSpacing: -0.8 }}>{tr('Build a radio')}</Text>
+            <Text style={{ color: C.text2, fontSize: 15, lineHeight: 21 }}>{tr('Pick artists and songs. We tune one endless station from them.')}</Text>
+            <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginTop: 14 }}>{tr('ARTISTS')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{artists.map((s) => <Pill key={s.key} s={s} />)}</View>
-            <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginTop: 14 }}>SONGS</Text>
+            <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8, marginTop: 14 }}>{tr('SONGS')}</Text>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{songs.map((s) => <Pill key={s.key} s={s} />)}</View>
             <Glass style={{ borderRadius: 22, padding: 4, flexDirection: 'row', marginTop: 18 }}>
               {(['Familiar', 'Discover'] as const).map((m) => (
@@ -102,7 +103,7 @@ export default function Radio() {
             {err ? <Text style={{ color: C.danger }}>{err}</Text> : null}
           </ScrollView>
           <View style={{ position: 'absolute', left: 20, right: 20, bottom: insets.bottom + 20 }}>
-            <Button label={busy ? 'Tuning…' : 'Start radio'} icon="play.fill" onPress={start} disabled={!seeds.length || busy} />
+            <Button label={busy ? tr('Tuning…') : tr('Start radio')} icon="play.fill" onPress={start} disabled={!seeds.length || busy} />
           </View>
         </>
       )}

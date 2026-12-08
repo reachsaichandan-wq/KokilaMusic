@@ -12,6 +12,7 @@ import { FloatingMini } from './media';
 import { PosterFade } from './player-poster';
 import { Art, BlurContent, BlurScope, Floating, Glass, Icon, IconButton } from './ui';
 
+import { tr } from '@/lib/i18n';
 /** Shared frame for pushed pages: blurred art backdrop, back button, floating mini player. */
 export function DetailScreen({ children, thumb, right }: { children: ReactNode; thumb?: string; right?: ReactNode }) {
   const insets = useSafeAreaInsets();
@@ -32,7 +33,7 @@ export function DetailScreen({ children, thumb, right }: { children: ReactNode; 
       </BlurContent>
       <Floating>
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', gap: 8 }}>
-          <IconButton name="chevron.left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <IconButton name="chevron.left" label={tr('Back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           <View style={{ flex: 1 }} />
           {right}
         </View>
@@ -94,7 +95,7 @@ export function PosterDetail({ thumb, hero: heroProp, overlap = 0, actions, chil
       </BlurContent>
       <Floating>
         <View style={{ position: 'absolute', top: insets.top + 4, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <IconButton name="chevron.left" label="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+          <IconButton name="chevron.left" label={tr('Back')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
           <View style={{ flex: 1 }} />
           {actions ? <Glass style={{ flexDirection: 'row', alignItems: 'center', borderRadius: 24, height: 48, paddingHorizontal: 4 }}>{actions}</Glass> : null}
         </View>
@@ -123,12 +124,12 @@ export function PosterTitle({ title, subtitle, meta }: { title: string; subtitle
 export function PosterPlayRow({ onPlay, onShuffle, onDownload, disabled }: { onPlay: () => void; onShuffle: () => void; onDownload?: () => void; disabled?: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 14, marginTop: 18 }}>
-      <IconButton name="shuffle" label="Shuffle" onPress={disabled ? undefined : onShuffle} />
-      <Pressable onPress={disabled ? undefined : onPlay} accessibilityRole="button" accessibilityLabel="Play" accessibilityState={{ disabled }} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 50, paddingHorizontal: 34, borderRadius: 25, backgroundColor: '#fff', opacity: disabled ? 0.5 : 1 }, pressed && { transform: [{ scale: 0.95 }] }]}>
+      <IconButton name="shuffle" label={tr('Shuffle')} onPress={disabled ? undefined : onShuffle} />
+      <Pressable onPress={disabled ? undefined : onPlay} accessibilityRole="button" accessibilityLabel={tr('Play')} accessibilityState={{ disabled }} style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: 8, height: 50, paddingHorizontal: 34, borderRadius: 25, backgroundColor: '#fff', opacity: disabled ? 0.5 : 1 }, pressed && { transform: [{ scale: 0.95 }] }]}>
         <Icon name="play.fill" size={18} color="#111" />
-        <Text style={{ color: '#111', fontSize: 16, fontWeight: '800' }}>Play</Text>
+        <Text style={{ color: '#111', fontSize: 16, fontWeight: '800' }}>{tr('Play')}</Text>
       </Pressable>
-      {onDownload ? <IconButton name="arrow.down.circle" label="Download all" onPress={onDownload} /> : <View style={{ width: 44 }} />}
+      {onDownload ? <IconButton name="arrow.down.circle" label={tr('Download all')} onPress={onDownload} /> : <View style={{ width: 44 }} />}
     </View>
   );
 }
@@ -138,7 +139,7 @@ export function TrackFilter({ value, onChange }: { value: string; onChange: (v: 
   return (
     <View style={{ marginHorizontal: 16, marginTop: 14, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,.1)', flexDirection: 'row', alignItems: 'center', paddingHorizontal: 12, gap: 8 }}>
       <Icon name="magnifyingglass" size={16} color={C.text2} />
-      <TextInput autoFocus value={value} onChangeText={onChange} placeholder="Find in list" placeholderTextColor={C.text3} style={{ flex: 1, color: C.text, fontSize: 15 }} accessibilityLabel="Find in list" returnKeyType="search" />
+      <TextInput autoFocus value={value} onChangeText={onChange} placeholder={tr('Find in list')} placeholderTextColor={C.text3} style={{ flex: 1, color: C.text, fontSize: 15 }} accessibilityLabel={tr('Find in list')} returnKeyType="search" />
     </View>
   );
 }

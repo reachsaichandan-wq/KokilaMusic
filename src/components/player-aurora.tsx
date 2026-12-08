@@ -19,6 +19,7 @@ import { artistNames } from '@/lib/types';
 import { describeStream } from '@/lib/yt/client';
 
 
+import { tr } from '@/lib/i18n';
 /**
  * Living background: three heavily blurred copies of the artwork drift, turn and breathe at
  * different speeds, so the song's own colours move behind the player. Native-driver only, so it
@@ -116,7 +117,7 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
   const blur = useSettings((x) => x.blurBackground);
   const cur = m.cur!;
   const p = m.p;
-  const device = Device.modelName ?? 'This phone';
+  const device = Device.modelName ?? tr('This phone');
   const nextSpeed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length] ?? 1;
 
   // The cover takes whatever height is left between header and controls, up to full width.
@@ -148,10 +149,10 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
   // Everything that isn't core playback lives in the ⋯ sheet, so the screen stays calm.
   const more = () =>
     openActions(cur, [
-      { icon: 'speedometer', label: `Playback speed: ${speed}× (tap for ${nextSpeed}×)`, run: () => setSpeed(nextSpeed) },
-      { icon: 'text.bubble', label: 'Comments', run: () => router.push({ pathname: '/comments', params: { id: cur.id } }) },
-      { icon: 'person.2', label: 'Listen Together', run: () => router.push('/together') },
-      { icon: 'headphones', label: `Sound and playback · ${device}`, run: () => router.push('/settings/playback') },
+      { icon: 'speedometer', label: tr('Playback speed: {speed}× (tap for {nextSpeed}×)', { speed: speed, nextSpeed: nextSpeed }), run: () => setSpeed(nextSpeed) },
+      { icon: 'text.bubble', label: tr('Comments'), run: () => router.push({ pathname: '/comments', params: { id: cur.id } }) },
+      { icon: 'person.2', label: tr('Listen Together'), run: () => router.push('/together') },
+      { icon: 'headphones', label: tr('Sound and playback · {device}', { device: device }), run: () => router.push('/settings/playback') },
     ]);
 
   const quality = [p.stream ? describeStream(p.stream) : '', speed !== 1 ? `${speed}×` : '', p.sleepAt ? `Sleep ${m.sleepLabel}` : '', m.dl != null ? `Saving ${Math.round(m.dl * 100)}%` : '']
@@ -168,8 +169,8 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
           <View style={s.grab} />
         </View>
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4, marginHorizontal: -12 }}>
-          <Glyph icon="chevron.down" size={22} label="Close player" onPress={dismiss} />
-          <Text style={{ flex: 1, textAlign: 'center', color: DIM, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }} numberOfLines={1}>{p.queueTitle || 'Your queue'}</Text>
+          <Glyph icon="chevron.down" size={22} label={tr('Close player')} onPress={dismiss} />
+          <Text style={{ flex: 1, textAlign: 'center', color: DIM, fontSize: 12, fontWeight: '700', letterSpacing: 0.4 }} numberOfLines={1}>{p.queueTitle || tr('Your queue')}</Text>
           <View style={{ width: 46 }} />
         </View>
 
@@ -177,7 +178,7 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }} onLayout={(e) => setRoom(e.nativeEvent.layout.height)}>
           <Animated.View {...swipe.panHandlers} style={{ width: art, height: art, transform: [{ translateX: dragX }, { rotate: tilt }, { scale }] }}>
             <View style={[s.cover, { width: art, height: art }]}>
-              <Image source={{ uri: hiRes(cur.thumb) }} placeholder={{ uri: cur.thumb }} recyclingKey={cur.id} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} accessibilityLabel="Artwork, swipe for next or previous song" />
+              <Image source={{ uri: hiRes(cur.thumb) }} placeholder={{ uri: cur.thumb }} recyclingKey={cur.id} style={{ width: '100%', height: '100%' }} contentFit="cover" transition={300} accessibilityLabel={tr('Artwork, swipe for next or previous song')} />
             </View>
           </Animated.View>
         </View>
@@ -186,12 +187,12 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: '#fff', fontSize: 21, fontWeight: '800', letterSpacing: -0.3 }} numberOfLines={1}>{cur.title}</Text>
-            <Pressable onPress={() => m.openArtist(cur)} accessibilityRole="link" accessibilityLabel={`Artist: ${artistNames(cur.artists)}`}>
+            <Pressable onPress={() => m.openArtist(cur)} accessibilityRole="link" accessibilityLabel={tr('Artist: {artistNames}', { artistNames: artistNames(cur.artists) })}>
               <Text style={{ color: DIM, fontSize: 18, marginTop: 1 }} numberOfLines={1}>{artistNames(cur.artists)}</Text>
             </Pressable>
           </View>
-          <Round icon={m.liked ? 'star.fill' : 'star'} color={m.liked ? '#FFD54F' : '#fff'} label={m.liked ? 'Remove from favorites' : 'Add to favorites'} onPress={m.like} />
-          <Round icon="ellipsis" label="More: add to playlist, speed, sleep timer, comments, share" onPress={more} />
+          <Round icon={m.liked ? 'star.fill' : 'star'} color={m.liked ? '#FFD54F' : '#fff'} label={m.liked ? tr('Remove from favorites') : tr('Add to favorites')} onPress={m.like} />
+          <Round icon="ellipsis" label={tr('More: add to playlist, speed, sleep timer, comments, share')} onPress={more} />
         </View>
 
         {/* seek */}
@@ -202,20 +203,20 @@ export function AuroraPlayer({ m }: { m: PlayerModel }) {
 
         {/* transport */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 34, marginTop: 6 }}>
-          <Glyph icon="backward.fill" size={38} label="Previous" onPress={previous} />
-          <Glyph icon={p.buffering ? 'hourglass' : p.playing ? 'pause.fill' : 'play.fill'} size={54} label={p.playing ? 'Pause' : 'Play'} onPress={togglePlay} />
-          <Glyph icon="forward.fill" size={38} label="Next" onPress={next} />
+          <Glyph icon="backward.fill" size={38} label={tr('Previous')} onPress={previous} />
+          <Glyph icon={p.buffering ? 'hourglass' : p.playing ? 'pause.fill' : 'play.fill'} size={54} label={p.playing ? tr('Pause') : tr('Play')} onPress={togglePlay} />
+          <Glyph icon="forward.fill" size={38} label={tr('Next')} onPress={next} />
         </View>
 
         <View style={{ marginTop: 8 }}><Volume /></View>
 
         {/* tools */}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 12, marginHorizontal: -10 }}>
-          <Glyph icon="quote.bubble" color={DIM} label="Lyrics" onPress={() => router.push('/lyrics')} />
-          <Glyph icon="shuffle" color={p.shuffle ? '#fff' : DIM} on={p.shuffle} label={p.shuffle ? 'Shuffle, on' : 'Shuffle, off'} onPress={toggleShuffle} />
-          <Glyph icon="speaker.wave.2.fill" color={DIM} label={`Playing on ${device}. Sound and playback`} onPress={() => router.push('/settings/playback')} />
-          <Glyph icon={p.repeat === 'one' ? 'repeat.1' : 'repeat'} color={p.repeat === 'off' ? DIM : '#fff'} on={p.repeat !== 'off'} label={`Repeat, ${p.repeat}`} onPress={m.cycleRepeat} />
-          <Glyph icon="list.bullet" color={DIM} label={m.upNext ? `Up next: ${m.upNext.title}. Open queue` : 'Open queue'} onPress={() => router.push('/queue')} />
+          <Glyph icon="quote.bubble" color={DIM} label={tr('Lyrics')} onPress={() => router.push('/lyrics')} />
+          <Glyph icon="shuffle" color={p.shuffle ? '#fff' : DIM} on={p.shuffle} label={p.shuffle ? tr('Shuffle, on') : tr('Shuffle, off')} onPress={toggleShuffle} />
+          <Glyph icon="speaker.wave.2.fill" color={DIM} label={tr('Playing on {device}. Sound and playback', { device: device })} onPress={() => router.push('/settings/playback')} />
+          <Glyph icon={p.repeat === 'one' ? 'repeat.1' : 'repeat'} color={p.repeat === 'off' ? DIM : '#fff'} on={p.repeat !== 'off'} label={tr('Repeat, {repeat}', { repeat: p.repeat })} onPress={m.cycleRepeat} />
+          <Glyph icon="list.bullet" color={DIM} label={m.upNext ? tr('Up next: {title}. Open queue', { title: m.upNext.title }) : tr('Open queue')} onPress={() => router.push('/queue')} />
         </View>
       </View>
     </View>

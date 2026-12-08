@@ -8,6 +8,7 @@ import { settings } from './settings';
 import type { Track } from './types';
 import { resolveStream } from './yt/client';
 
+import { tr } from '@/lib/i18n';
 const dir = () => {
   const d = new Directory(Paths.document, 'downloads');
   if (!d.exists) d.create({ intermediates: true });
@@ -33,7 +34,7 @@ export async function download(t: Track) {
       setDownload(t.id, null);
       if (Date.now() - lastWifiWarn > 10_000) {
         lastWifiWarn = Date.now();
-        Alert.alert('Wi-Fi only', 'Downloads are set to Wi-Fi only. Connect to Wi-Fi or change it in Settings.');
+        Alert.alert(tr('Wi-Fi only'), tr('Downloads are set to Wi-Fi only. Connect to Wi-Fi or change it in Settings.'));
       }
       return;
     }

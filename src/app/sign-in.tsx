@@ -12,6 +12,7 @@ import { hasCookie, saveCookie } from '@/lib/account';
 import { clearWebSession, cookieManager } from '@/lib/cookies';
 import { accountInfo } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 const LOGIN = 'https://accounts.google.com/ServiceLogin?ltmpl=music&service=youtube&passive=true&continue=https%3A%2F%2Fmusic.youtube.com%2F';
 const YTM = 'https://music.youtube.com';
 // The sign-in page may only move between Google's own sign-in and YouTube hosts; anything else
@@ -124,26 +125,26 @@ export default function SignIn() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 12, gap: 12 }}>
-        <IconButton name="xmark" label="Close" onPress={() => close()} />
-        <Text accessibilityRole="header" style={{ color: C.text, fontWeight: '800', fontSize: 22, letterSpacing: -0.4, flex: 1 }} numberOfLines={1}>Sign in to YouTube</Text>
-        {native && manual ? <Button kind="glass" label="Web" onPress={() => setManual(false)} /> : null}
+        <IconButton name="xmark" label={tr('Close')} onPress={() => close()} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontWeight: '800', fontSize: 22, letterSpacing: -0.4, flex: 1 }} numberOfLines={1}>{tr('Sign in to YouTube')}</Text>
+        {native && manual ? <Button kind="glass" label={tr('Web')} onPress={() => setManual(false)} /> : null}
       </View>
       {err ? <Text style={{ color: C.danger, paddingHorizontal: 16, paddingBottom: 8 }}>{err}</Text> : null}
       {manual ? (
         <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
           <Text style={{ color: C.text2, fontSize: 14, lineHeight: 20 }}>
-            {native ? '' : 'Web sign-in needs this app’s own build (not Expo Go). '}
-            On a computer signed in to music.youtube.com, copy the Cookie request header (it must include SAPISID) and paste it here. Signing in is optional; everything else works without it.
+            {native ? '' : tr('Web sign-in needs this app’s own build (not Expo Go).') + ' '}
+            {tr('On a computer signed in to music.youtube.com, copy the Cookie request header (it must include SAPISID) and paste it here. Signing in is optional; everything else works without it.')}
           </Text>
-          <TextInput value={paste} onChangeText={setPaste} multiline placeholder="SID=…; HSID=…; SAPISID=…" placeholderTextColor={C.text3} autoCapitalize="none" autoCorrect={false} style={{ color: C.text, minHeight: 140, backgroundColor: C.card, borderRadius: 14, padding: 12, fontFamily: MONO, textAlignVertical: 'top' }} accessibilityLabel="Cookie" />
-          <Button label="Use this cookie" onPress={() => finish(paste.trim())} disabled={!/SAPISID=/.test(paste)} />
+          <TextInput value={paste} onChangeText={setPaste} multiline placeholder={tr('SID=…; HSID=…; SAPISID=…')} placeholderTextColor={C.text3} autoCapitalize="none" autoCorrect={false} style={{ color: C.text, minHeight: 140, backgroundColor: C.card, borderRadius: 14, padding: 12, fontFamily: MONO, textAlignVertical: 'top' }} accessibilityLabel={tr('Cookie')} />
+          <Button label={tr('Use this cookie')} onPress={() => finish(paste.trim())} disabled={!/SAPISID=/.test(paste)} />
         </ScrollView>
       ) : (
         <View style={{ flex: 1, paddingHorizontal: 16, paddingBottom: Math.max(16, insets.bottom) }}>
           <View style={st.frame}>
             <View style={st.frameBar}>
               <Icon name="lock.fill" size={14} color={C.text2} />
-              <Text numberOfLines={1} style={{ color: C.text2, fontSize: 13, fontWeight: '600', flexShrink: 1 }}>Secure sign-in page · opened inside the app</Text>
+              <Text numberOfLines={1} style={{ color: C.text2, fontSize: 13, fontWeight: '600', flexShrink: 1 }}>{tr('Secure sign-in page · opened inside the app')}</Text>
             </View>
             {fresh ? <WebView
               ref={web}
@@ -176,18 +177,18 @@ export default function SignIn() {
             /> : <View style={{ flex: 1, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color={C.roseSoft} /></View>}
           </View>
           <Text style={{ color: C.text2, fontSize: 13, lineHeight: 19, marginTop: 12, paddingHorizontal: 4 }}>
-            You sign in on YouTube&apos;s own page. KokilaMusic never sees your password; it keeps only the session on this device.
+            {tr('You sign in on YouTube\'s own page. KokilaMusic never sees your password; it keeps only the session on this device.')}
           </Text>
           <View style={[st.frame, { flex: 0, marginTop: 12 }]}>
-            <Row first icon="desktopcomputer" title="Send sign-ins from desktop" sub="Already signed in on your computer" onPress={() => setManual(true)} />
-            <Row icon="square.and.arrow.down" title="Import from a browser" sub="Paste the YouTube cookie header" onPress={() => setManual(true)} />
+            <Row first icon="desktopcomputer" title={tr('Send sign-ins from desktop')} sub={tr('Already signed in on your computer')} onPress={() => setManual(true)} />
+            <Row icon="square.and.arrow.down" title={tr('Import from a browser')} sub={tr('Paste the YouTube cookie header')} onPress={() => setManual(true)} />
           </View>
         </View>
       )}
       {busy ? (
         <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.6)', alignItems: 'center', justifyContent: 'center' }]}>
           <ActivityIndicator color={C.roseSoft} />
-          <Text style={{ color: C.text, marginTop: 10 }}>Finishing sign-in…</Text>
+          <Text style={{ color: C.text, marginTop: 10 }}>{tr('Finishing sign-in…')}</Text>
         </View>
       ) : null}
     </View>

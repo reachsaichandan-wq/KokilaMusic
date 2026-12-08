@@ -7,9 +7,12 @@ import { Glass, Icon } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { applyAppUpdate, dismissAppUpdate, startUpdateChecks, useAppUpdate } from '@/lib/app-updates';
 
+import { currentLanguage, tr } from '@/lib/i18n';
+
 /**
  * "What's new" card in the middle of the screen, shown once an update has downloaded. It lists the
- * update's changelog (`extra.changelog` in app.json, read from the downloaded update).
+ * update's changelog (`extra.changelog` in app.json, read from the downloaded update). Publish with
+ * `node scripts/ota.js`, which won't send an update whose changelog hasn't been rewritten.
  */
 export function UpdateBanner() {
   const { phase, message, changes, dismissed } = useAppUpdate();
@@ -26,22 +29,24 @@ export function UpdateBanner() {
   }, [show, anim]);
 
   if (!show) return null;
-  // This update's own note (`eas update --message`) first: it is written fresh for every push, while
-  // the app.json list is only a fallback and can lag behind. One line per sentence or line break.
+  // The update's changelog (`extra.changelog`, written by scripts/ota.js for every push) first, in the
+  // app's language when the item has it; the `eas update --message` note is the fallback.
+  const lang = currentLanguage();
+  const fromChangelog = changes?.map((c) => ({ icon: c.icon, text: c.t?.[lang] || tr(c.text) }));
   const fromMessage = message
     ?.split(/\n+|\.\s+(?=[A-Z])/)
     .map((t) => t.trim().replace(/\.$/, ''))
     .filter(Boolean)
     .slice(0, 8)
     .map((text) => ({ icon: 'sparkles', text }));
-  const list = fromMessage?.length ? fromMessage : (changes ?? [{ icon: 'sparkles', text: 'Fixes and improvements' }]);
+  const list = fromChangelog?.length ? fromChangelog : fromMessage?.length ? fromMessage : [{ icon: 'sparkles', text: tr('Fixes and improvements') }];
   const cardW = Math.min(width - 40, 380);
   const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
 
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 1000, alignItems: 'center', justifyContent: 'center' }]} accessibilityViewIsModal>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.6)', opacity: anim }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={dismissAppUpdate} accessibilityLabel="Later" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={dismissAppUpdate} accessibilityLabel={tr('Later')} />
       </Animated.View>
       <Animated.View style={{ width: cardW, opacity: anim, transform: [{ scale }] }}>
         <Glass style={{ borderRadius: 30, overflow: 'hidden', backgroundColor: 'rgba(22,14,26,.96)' }}>
@@ -50,8 +55,8 @@ export function UpdateBanner() {
             <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.rose, alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(255,64,112,.45)' }}>
               <Icon name="sparkles" size={30} color="#fff" />
             </View>
-            <Text style={{ color: C.text, fontSize: 24, fontWeight: '800', marginTop: 14, letterSpacing: -0.3 }} accessibilityRole="header">What&apos;s new</Text>
-            <Text style={{ color: C.text2, fontSize: 14, marginTop: 4, textAlign: 'center' }}>A new version of KokilaMusic is ready</Text>
+            <Text style={{ color: C.text, fontSize: 24, fontWeight: '800', marginTop: 14, letterSpacing: -0.3 }} accessibilityRole="header">{tr('What\'s new')}</Text>
+            <Text style={{ color: C.text2, fontSize: 14, marginTop: 4, textAlign: 'center' }}>{tr('A new version of KokilaMusic is ready')}</Text>
           </View>
 
           <ScrollView style={{ maxHeight: height * 0.4, marginTop: 18 }} contentContainerStyle={{ paddingHorizontal: 22, gap: 12 }} bounces={false}>
@@ -66,11 +71,11 @@ export function UpdateBanner() {
           </ScrollView>
 
           <View style={{ padding: 22, paddingTop: 22, gap: 6 }}>
-            <Pressable onPress={applyAppUpdate} accessibilityRole="button" accessibilityLabel="Restart now to update" style={({ pressed }) => ({ height: 52, borderRadius: 26, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
-              <Text style={{ color: C.ink, fontSize: 17, fontWeight: '800' }}>Restart now</Text>
+            <Pressable onPress={applyAppUpdate} accessibilityRole="button" accessibilityLabel={tr('Restart now to update')} style={({ pressed }) => ({ height: 52, borderRadius: 26, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+              <Text style={{ color: C.ink, fontSize: 17, fontWeight: '800' }}>{tr('Restart now')}</Text>
             </Pressable>
-            <Pressable onPress={dismissAppUpdate} accessibilityRole="button" accessibilityLabel="Later" style={({ pressed }) => ({ height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
-              <Text style={{ color: C.text2, fontSize: 15, fontWeight: '600' }}>Later — it installs next time you open the app</Text>
+            <Pressable onPress={dismissAppUpdate} accessibilityRole="button" accessibilityLabel={tr('Later')} style={({ pressed }) => ({ height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <Text style={{ color: C.text2, fontSize: 15, fontWeight: '600' }}>{tr('Later — it installs next time you open the app')}</Text>
             </Pressable>
           </View>
         </Glass>

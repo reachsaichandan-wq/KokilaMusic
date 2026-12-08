@@ -6,6 +6,7 @@ import { C } from '@/constants/theme';
 import type { Segment } from '@/lib/services';
 import { fmtTime } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 /**
  * Horizontal slider maths from screen coordinates. `locationX` is relative to whichever child
  * the finger lands on (the knob, the fill), so sliders that used it jumped to 0.
@@ -46,8 +47,8 @@ export function Scrubber({ position, duration, segments = [], onSeek, center }: 
         onResponderTerminate={() => setDrag(null)}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Seek"
-        accessibilityValue={{ min: 0, max: Math.round(duration), now: Math.round(shown), text: `${fmtTime(shown)} of ${fmtTime(duration)}` }}
+        accessibilityLabel={tr('Seek')}
+        accessibilityValue={{ min: 0, max: Math.round(duration), now: Math.round(shown), text: tr('{n} of {n2}', { n: fmtTime(shown), n2: fmtTime(duration) }) }}
         onAccessibilityAction={(e) => onSeek(Math.min(duration, Math.max(0, position + (e.nativeEvent.actionName === 'increment' ? 10 : -10))))}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}>
         <View style={{ height: drag != null ? 8 : 5, borderRadius: 4, backgroundColor: 'rgba(255,255,255,.2)', overflow: 'hidden' }}>

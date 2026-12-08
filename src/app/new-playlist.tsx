@@ -8,6 +8,7 @@ import { C } from '@/constants/theme';
 import { getSong } from '@/lib/db';
 import { createPlaylistSynced } from '@/lib/sync';
 
+import { tr } from '@/lib/i18n';
 /** Sheet: name a new local playlist. `songId` adds that song to it. */
 export default function NewPlaylist() {
   const { songId } = useLocalSearchParams<{ songId?: string }>();
@@ -23,11 +24,11 @@ export default function NewPlaylist() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#121118', padding: 20, gap: 14 }}>
-      <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>New playlist</Text>
-      <TextInput autoFocus value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={C.text3} style={input} accessibilityLabel="Playlist name" returnKeyType="next" />
-      <TextInput value={desc} onChangeText={setDesc} placeholder="Description (optional)" placeholderTextColor={C.text3} style={input} accessibilityLabel="Description" />
-      <Text style={{ color: C.text3, fontSize: 12 }}>Saved on this phone only.</Text>
-      <Button label="Create" onPress={save} disabled={!name.trim()} />
+      <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>{tr('New playlist')}</Text>
+      <TextInput autoFocus value={name} onChangeText={setName} placeholder={tr('Name')} placeholderTextColor={C.text3} style={input} accessibilityLabel={tr('Playlist name')} returnKeyType="next" />
+      <TextInput value={desc} onChangeText={setDesc} placeholder={tr('Description (optional)')} placeholderTextColor={C.text3} style={input} accessibilityLabel={tr('Description')} />
+      <Text style={{ color: C.text3, fontSize: 12 }}>{tr('Saved on this phone only.')}</Text>
+      <Button label={tr('Create')} onPress={save} disabled={!name.trim()} />
     </View>
   );
 }

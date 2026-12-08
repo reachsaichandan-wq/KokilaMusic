@@ -12,6 +12,7 @@ import { C, R, Type } from '@/constants/theme';
 import { MATERIAL } from './icon-map';
 import { artistNames, fmtTime, type Item, type Track } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 // ── primitives ────────────────────────────────────────────────────────────
 
 export function Icon({ name, size = 22, color = C.text, style }: { name: string; size?: number; color?: string; style?: StyleProp<ViewStyle> }) {
@@ -131,7 +132,7 @@ export function Chip({ label, active, onPress }: { label: string; active?: boole
 export function ChipRow({ items, active, onSelect }: { items: string[]; active?: string; onSelect: (v: string) => void }) {
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-      {items.map((x) => <Chip key={x} label={x} active={x === active} onPress={() => onSelect(x)} />)}
+      {items.map((x) => <Chip key={x} label={tr(x)} active={x === active} onPress={() => onSelect(x)} />)}
     </ScrollView>
   );
 }
@@ -172,7 +173,7 @@ export const Empty = ({ icon = 'music.note', title, body, action }: { icon?: str
 );
 
 export const ErrorView = ({ error, retry }: { error: unknown; retry?: () => void }) => (
-  <Empty icon="wifi.exclamationmark" title="Can't connect" body={error instanceof Error ? error.message : String(error)} action={retry ? <Button label="Try again" onPress={retry} /> : null} />
+  <Empty icon="wifi.exclamationmark" title={tr('Can\'t connect')} body={error instanceof Error ? error.message : String(error)} action={retry ? <Button label={tr('Try again')} onPress={retry} /> : null} />
 );
 
 export const SectionTitle = ({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) => (
@@ -241,7 +242,7 @@ export function SongRow({ track, index, onPress, onMore, right, active, subtitle
         <Text numberOfLines={1} style={{ fontSize: 13, color: C.text2, marginTop: 2 }}>{subtitle ?? [artistNames(track.artists), track.duration ? fmtTime(track.duration) : ''].filter(Boolean).join(' · ')}</Text>
       </View>
       {right}
-      {onMore ? <IconButton glass={false} name="ellipsis" size={18} color={C.text2} label="More" onPress={onMore} /> : null}
+      {onMore ? <IconButton glass={false} name="ellipsis" size={18} color={C.text2} label={tr('More')} onPress={onMore} /> : null}
     </Pressable>
   );
 }

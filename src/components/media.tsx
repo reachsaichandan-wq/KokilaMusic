@@ -18,6 +18,7 @@ import { artistNames, itemToTrack, type Item, type Shelf, type Track } from '@/l
 
 import { Art, Button, Card, Glass, Icon, IconButton, MoodTile, SectionTitle, SongRow, T, openItem } from './ui';
 
+import { tr } from '@/lib/i18n';
 // ── shelf renderer (Home, Artist, Explore, Mood) ─────────────────────────
 
 export function ShelfView({ shelf, onMore }: { shelf: Shelf; onMore?: () => void }) {
@@ -46,12 +47,12 @@ export function ShelfView({ shelf, onMore }: { shelf: Shelf; onMore?: () => void
             <Text numberOfLines={1} style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.4 }}>{shelf.title}</Text>
           </View>
           {tracks.length ? (
-            <Pressable onPress={() => playQueue(tracks, 0, shelf.title)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,.2)' }} accessibilityRole="button" accessibilityLabel={`Play all ${shelf.title}`}>
+            <Pressable onPress={() => playQueue(tracks, 0, shelf.title)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, height: 34, borderRadius: 17, backgroundColor: 'rgba(255,255,255,.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,.2)' }} accessibilityRole="button" accessibilityLabel={tr('Play all {title}', { title: shelf.title })}>
               <Icon name="play.fill" size={12} color={C.text} />
-              <Text style={{ color: C.text, fontSize: 13, fontWeight: '700' }}>Play all</Text>
+              <Text style={{ color: C.text, fontSize: 13, fontWeight: '700' }}>{tr('Play all')}</Text>
             </Pressable>
           ) : null}
-          {shelf.browseId && onMore ? <Pressable onPress={onMore} hitSlop={8} style={{ marginLeft: 12 }}><Text style={{ color: C.roseSoft, fontWeight: '600', fontSize: 15 }}>More</Text></Pressable> : null}
+          {shelf.browseId && onMore ? <Pressable onPress={onMore} hitSlop={8} style={{ marginLeft: 12 }}><Text style={{ color: C.roseSoft, fontWeight: '600', fontSize: 15 }}>{tr('More')}</Text></Pressable> : null}
         </View>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} snapToInterval={322} decelerationRate="fast">
           {chunk(shelf.items, 4).map((col, ci) => (
@@ -68,7 +69,7 @@ export function ShelfView({ shelf, onMore }: { shelf: Shelf; onMore?: () => void
   }
   return (
     <View>
-      <SectionTitle title={shelf.title} action={shelf.browseId ? 'More' : undefined} onAction={onMore} />
+      <SectionTitle title={shelf.title} action={shelf.browseId ? tr('More') : undefined} onAction={onMore} />
       <FlatList
         horizontal
         data={shelf.items}
@@ -131,27 +132,27 @@ export function TrackActionsHost() {
   const acts: SheetAction[] = track
     ? [
         ...(extra ?? []),
-        { icon: 'text.line.first.and.arrowtriangle.forward', label: 'Play next', run: () => addToQueue([track], true) },
-        { icon: 'text.append', label: 'Add to queue', run: () => addToQueue([track], false) },
-        { icon: 'dot.radiowaves.left.and.right', label: 'Start radio', run: () => playRadio(track) },
-        { icon: liked ? 'heart.slash' : 'heart', label: liked ? 'Remove from Favorites' : 'Add to Favorites', run: () => likeSong(track, !liked) },
-        { icon: 'music.note.list', label: 'Add to playlist', run: () => useSheet.setState({ playlistPicker: [track] }) },
+        { icon: 'text.line.first.and.arrowtriangle.forward', label: tr('Play next'), run: () => addToQueue([track], true) },
+        { icon: 'text.append', label: tr('Add to queue'), run: () => addToQueue([track], false) },
+        { icon: 'dot.radiowaves.left.and.right', label: tr('Start radio'), run: () => playRadio(track) },
+        { icon: liked ? 'heart.slash' : 'heart', label: liked ? tr('Remove from Favorites') : tr('Add to Favorites'), run: () => likeSong(track, !liked) },
+        { icon: 'music.note.list', label: tr('Add to playlist'), run: () => useSheet.setState({ playlistPicker: [track] }) },
         getSong(track.id)?.downloadState === 'done'
-          ? { icon: 'checkmark.circle.fill', label: 'Remove download', run: () => removeDownload(track.id) }
-          : { icon: 'arrow.down.circle', label: 'Download', run: () => download(track) },
-        ...(track.artists[0]?.id ? [{ icon: 'person', label: `Go to ${track.artists[0].name}`, run: () => router.push({ pathname: '/artist/[id]', params: { id: track.artists[0].id! } }) }] : []),
-        ...(track.album?.id ? [{ icon: 'square.stack', label: 'Go to album', run: () => router.push({ pathname: '/album/[id]', params: { id: track.album!.id! } }) }] : []),
-        ...(room === 'in_room' ? [{ icon: 'person.2', label: 'Suggest to room', run: () => suggest(track) }] : []),
-        { icon: 'moon', label: 'Sleep timer', run: () => router.push('/sleep') },
-        { icon: 'square.and.arrow.up', label: 'Share', run: () => Share.share({ message: `${track.title} · ${artistNames(track.artists)}\nhttps://music.youtube.com/watch?v=${track.id}` }) },
-        { icon: 'trash', label: 'Remove download', run: () => removeDownload(track.id), danger: true },
+          ? { icon: 'checkmark.circle.fill', label: tr('Remove download'), run: () => removeDownload(track.id) }
+          : { icon: 'arrow.down.circle', label: tr('Download'), run: () => download(track) },
+        ...(track.artists[0]?.id ? [{ icon: 'person', label: tr('Go to {name}', { name: track.artists[0].name }), run: () => router.push({ pathname: '/artist/[id]', params: { id: track.artists[0].id! } }) }] : []),
+        ...(track.album?.id ? [{ icon: 'square.stack', label: tr('Go to album'), run: () => router.push({ pathname: '/album/[id]', params: { id: track.album!.id! } }) }] : []),
+        ...(room === 'in_room' ? [{ icon: 'person.2', label: tr('Suggest to room'), run: () => suggest(track) }] : []),
+        { icon: 'moon', label: tr('Sleep timer'), run: () => router.push('/sleep') },
+        { icon: 'square.and.arrow.up', label: tr('Share'), run: () => Share.share({ message: `${track.title} · ${artistNames(track.artists)}\nhttps://music.youtube.com/watch?v=${track.id}` }) },
+        { icon: 'trash', label: tr('Remove download'), run: () => removeDownload(track.id), danger: true },
       ]
     : [];
 
   return (
     <>
       <Modal visible={!!track} transparent animationType="slide" onRequestClose={close}>
-        <Pressable style={st.backdrop} onPress={close} accessibilityLabel="Close" />
+        <Pressable style={st.backdrop} onPress={close} accessibilityLabel={tr('Close')} />
         {track ? (
           <Glass style={st.sheet}>
             <View style={st.grabber} />
@@ -183,26 +184,26 @@ function PlaylistPicker({ tracks, onClose }: { tracks?: Track[]; onClose: () => 
   const add = (id: string, name: string) => {
     addToPlaylistSynced(id, tracks!);
     onClose();
-    Alert.alert('Added', `${tracks!.length} song${tracks!.length > 1 ? 's' : ''} added to ${name}`);
+    Alert.alert(tr('Added'), tracks!.length > 1 ? tr('{count} songs added to {name}', { count: tracks!.length, name }) : tr('1 song added to {name}', { name }));
   };
   const created = (name: string) => {
     createPlaylistSynced(name, undefined, tracks!);
     onClose();
-    Alert.alert('Created', `${name} with ${tracks!.length} song${tracks!.length > 1 ? 's' : ''}`);
+    Alert.alert(tr('Created'), tracks!.length > 1 ? tr('{name} with {count} songs', { name, count: tracks!.length }) : tr('{name} with 1 song', { name }));
   };
   return (
     <Modal visible={!!tracks} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={st.backdrop} onPress={onClose} />
       <Glass style={st.sheet}>
         <View style={st.grabber} />
-        <T v="title" style={{ marginBottom: 10 }}>Add to playlist</T>
+        <T v="title" style={{ marginBottom: 10 }}>{tr('Add to playlist')}</T>
         <Pressable
           style={st.act}
           onPress={() =>
-            Alert.prompt?.('New playlist', 'Name', (name) => { if (name) created(name); }) ?? created('My playlist')
+            Alert.prompt?.(tr('New playlist'), tr('Name'), (name) => { if (name) created(name); }) ?? created(tr('My playlist'))
           }>
           <Icon name="plus" size={20} color={C.rose} />
-          <Text style={{ color: C.rose, fontSize: 16, fontWeight: '700' }}>New playlist</Text>
+          <Text style={{ color: C.rose, fontSize: 16, fontWeight: '700' }}>{tr('New playlist')}</Text>
         </Pressable>
         <ScrollView style={{ maxHeight: 380 }}>
           {lists.map((p) => (
@@ -210,7 +211,7 @@ function PlaylistPicker({ tracks, onClose }: { tracks?: Track[]; onClose: () => 
               <Art uri={p.thumb} size={40} radius={6} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: C.text, fontSize: 16, fontWeight: '600' }}>{p.name}</Text>
-                <Text style={{ color: C.text2, fontSize: 13 }}>{p.count} songs</Text>
+                <Text style={{ color: C.text2, fontSize: 13 }}>{tr('{count} songs', { count: p.count })}</Text>
               </View>
             </Pressable>
           ))}
@@ -231,14 +232,14 @@ export function MiniPlayer({ compact }: { compact?: boolean }) {
   const err = usePlayer((s) => s.error);
   if (!cur) return null;
   return (
-    <Pressable onPress={() => router.push('/player')} style={[st.mini, compact && { paddingHorizontal: 8 }]} accessibilityLabel={`Now playing ${cur.title}`}>
+    <Pressable onPress={() => router.push('/player')} style={[st.mini, compact && { paddingHorizontal: 8 }]} accessibilityLabel={tr('Now playing {title}', { title: cur.title })}>
       <Art uri={cur.thumb} size={compact ? 28 : 38} radius={compact ? 6 : 8} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text numberOfLines={1} style={{ color: C.text, fontSize: 14, fontWeight: '700' }}>{cur.title}</Text>
         {!compact ? <Text numberOfLines={1} style={{ color: err ? C.danger : C.text2, fontSize: 12 }}>{err ?? artistNames(cur.artists)}</Text> : null}
       </View>
-      <IconButton glass={false} label={playing ? 'Pause' : 'Play'} name={buffering ? 'hourglass' : playing ? 'pause.fill' : 'play.fill'} onPress={togglePlay} />
-      {!compact ? <IconButton glass={false} label="Next" name="forward.fill" onPress={next} /> : null}
+      <IconButton glass={false} label={playing ? tr('Pause') : tr('Play')} name={buffering ? 'hourglass' : playing ? 'pause.fill' : 'play.fill'} onPress={togglePlay} />
+      {!compact ? <IconButton glass={false} label={tr('Next')} name="forward.fill" onPress={next} /> : null}
       {!compact && dur > 0 ? <View style={[st.miniProg, { width: `${Math.min(100, (pos / dur) * 100)}%` }]} /> : null}
     </Pressable>
   );
@@ -273,9 +274,9 @@ export function FloatingMini() {
 export function PlayAllBar({ tracks, title, onDownload }: { tracks: Track[]; title: string; onDownload?: () => void }) {
   return (
     <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 16 }}>
-      <Button style={{ flex: 1 }} label="Play" icon="play.fill" onPress={() => playQueue(tracks, 0, title)} disabled={!tracks.length} />
-      <Button style={{ flex: 1 }} kind="glass" label="Shuffle" icon="shuffle" onPress={() => playQueue(tracks, 0, title, { shuffle: true })} disabled={!tracks.length} />
-      {onDownload ? <IconButton name="arrow.down.circle" label="Download all" onPress={onDownload} /> : null}
+      <Button style={{ flex: 1 }} label={tr('Play')} icon="play.fill" onPress={() => playQueue(tracks, 0, title)} disabled={!tracks.length} />
+      <Button style={{ flex: 1 }} kind="glass" label={tr('Shuffle')} icon="shuffle" onPress={() => playQueue(tracks, 0, title, { shuffle: true })} disabled={!tracks.length} />
+      {onDownload ? <IconButton name="arrow.down.circle" label={tr('Download all')} onPress={onDownload} /> : null}
     </View>
   );
 }

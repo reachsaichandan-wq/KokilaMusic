@@ -21,6 +21,7 @@ import { closeVideo, loadHls, openVideoById, pinnedPlaylist, qualities, qualityO
 import { canHostHls } from '@/lib/hls-host';
 import { rateVideo, resolveStream, videoInfo, watchPage, ytSubscribe, type RelatedVideo } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 const BG = '#0f0f0f';
 const MINI_H = 58;
 /**
@@ -45,9 +46,9 @@ const setSubtitle = (pl: VideoPlayer, t: SubtitleTrack | null) => { pl.subtitleT
 const setMaxRes = (pl: VideoPlayer, r: VideoSize | null) => { pl.maxResolution = r; };
 
 const needSignIn = (what: string) =>
-  Alert.alert('Sign in to YouTube', `${what} needs your YouTube account. Everything else works without one.`, [
-    { text: 'Not now', style: 'cancel' },
-    { text: 'Sign in', onPress: () => router.push('/sign-in') },
+  Alert.alert(tr('Sign in to YouTube'), tr('{what} needs your YouTube account. Everything else works without one.', { what: what }), [
+    { text: tr('Not now'), style: 'cancel' },
+    { text: tr('Sign in'), onPress: () => router.push('/sign-in') },
   ]);
 
 /** Lives above the navigator: the video keeps playing while it is a mini bar and you browse. */
@@ -301,14 +302,14 @@ function Watch() {
   const settingsMenu = () => {
     touch();
     if (!hls || !info?.hls || fallback.current.tried || !canHostHls) {
-      Alert.alert('Quality', fallback.current.tried ? 'This video plays in one quality (360p).' : 'Picked automatically for your connection.');
+      Alert.alert(tr('Quality'), fallback.current.tried ? tr('This video plays in one quality (360p).') : tr('Picked automatically for your connection.'));
       return;
     }
     const master = info.hls;
-    Alert.alert('Quality', `Now: ${quality}`, [
-      { text: 'Auto (recommended)', onPress: () => switchTo(master, null) },
+    Alert.alert(tr('Quality'), tr('Now: {quality}', { quality: quality }), [
+      { text: tr('Auto (recommended)'), onPress: () => switchTo(master, null) },
       ...levels.slice(0, 7).map((h) => ({ text: `${h}p${h >= 720 ? ' HD' : ''}${pinned === h ? '  ✓' : ''}`, onPress: () => void pinnedPlaylist(hls, id, h).then((uri) => switchTo(uri, h)).catch(() => {}) })),
-      { text: 'Cancel', style: 'cancel' as const },
+      { text: tr('Cancel'), style: 'cancel' as const },
     ]);
   };
 
@@ -323,7 +324,7 @@ function Watch() {
 
   const [rating, setRating] = useState<'like' | 'dislike' | 'none'>('none');
   const rate = (r: 'like' | 'dislike') => {
-    if (!signedIn) return needSignIn(r === 'like' ? 'Liking videos' : 'Disliking videos');
+    if (!signedIn) return needSignIn(r === 'like' ? tr('Liking videos') : tr('Disliking videos'));
     const nextR = rating === r ? 'none' : r;
     const before = rating;
     setRating(nextR);
@@ -340,10 +341,10 @@ function Watch() {
   };
   const more = () =>
     Alert.alert(title, undefined, [
-      { text: 'Play as audio', onPress: asAudio },
-      { text: 'Save to playlist', onPress: () => openPlaylistPicker([track]) },
-      { text: 'Share', onPress: () => Share.share({ message: `https://youtu.be/${id}` }) },
-      { text: 'Cancel', style: 'cancel' },
+      { text: tr('Play as audio'), onPress: asAudio },
+      { text: tr('Save to playlist'), onPress: () => openPlaylistPicker([track]) },
+      { text: tr('Share'), onPress: () => Share.share({ message: `https://youtu.be/${id}` }) },
+      { text: tr('Cancel'), style: 'cancel' },
     ]);
   const [showDesc, setShowDesc] = useState(false);
   const likes = page?.likes != null ? `${compact(page.likes)} likes` : '';
@@ -370,38 +371,38 @@ function Watch() {
             <VideoView ref={view} player={player} style={StyleSheet.absoluteFill} contentFit="contain" nativeControls={full} allowsPictureInPicture startsPictureInPictureAutomatically onPictureInPictureStart={() => setPip(true)} onPictureInPictureStop={() => setPip(false)} fullscreenOptions={{ enable: true, orientation: vertical ? 'portrait' : 'landscape', autoExitOnRotate: !vertical }} onFullscreenEnter={() => { playingBeforeFull.current = player.playing; setFull(true); }} onFullscreenExit={() => { setFull(false); if (playingBeforeFull.current) player.play(); }} />
 
             {pipA ? null : mini ? (
-              <Pressable style={StyleSheet.absoluteFill} onPress={() => ctl.go(0)} accessibilityLabel="Expand video" />
+              <Pressable style={StyleSheet.absoluteFill} onPress={() => ctl.go(0)} accessibilityLabel={tr('Expand video')} />
             ) : failed ? (
               <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 20 }]}>
-                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700', textAlign: 'center' }}>This video can’t play right now</Text>
-                <Text style={{ color: 'rgba(255,255,255,.7)', fontSize: 12, textAlign: 'center' }} numberOfLines={2}>{streamErr ? message(streamErr) : playErr?.message ?? 'The stream was refused.'}</Text>
+                <Text style={{ color: '#fff', fontSize: 15, fontWeight: '700', textAlign: 'center' }}>{tr('This video can’t play right now')}</Text>
+                <Text style={{ color: 'rgba(255,255,255,.7)', fontSize: 12, textAlign: 'center' }} numberOfLines={2}>{streamErr ? message(streamErr) : playErr?.message ?? tr('The stream was refused.')}</Text>
                 <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <Pill label="Retry" onPress={() => { fallback.current = { tried: false, for: '' }; setGaveUp(false); retry(); }} />
-                  <Pill label="Play as audio" onPress={asAudio} dark />
+                  <Pill label={tr('Retry')} onPress={() => { fallback.current = { tried: false, for: '' }; setGaveUp(false); retry(); }} />
+                  <Pill label={tr('Play as audio')} onPress={asAudio} dark />
                 </View>
               </View>
             ) : (
-              <Pressable style={StyleSheet.absoluteFill} onPress={(e) => onVideoTap(e.nativeEvent.locationX)} accessibilityLabel={controls ? 'Hide controls' : 'Show controls'}>
+              <Pressable style={StyleSheet.absoluteFill} onPress={(e) => onVideoTap(e.nativeEvent.locationX)} accessibilityLabel={controls ? tr('Hide controls') : tr('Show controls')}>
                 {controls || ended || loading ? (
                   <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.42)' }]}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 10, paddingTop: 8 }}>
-                      <Bare icon="chevron.down" size={22} label="Minimise video" onPress={() => ctl.go(1)} />
+                      <Bare icon="chevron.down" size={22} label={tr('Minimise video')} onPress={() => ctl.go(1)} />
                       <View style={{ flex: 1 }} />
-                      {subs.length ? <Bare icon={player.subtitleTrack ? 'captions.bubble.fill' : 'captions.bubble'} label="Captions" onPress={() => { touch(); setSubtitle(player, player.subtitleTrack ? null : subs[0]); }} /> : null}
-                      <Bare icon="pip.enter" label="Picture in picture" onPress={() => view.current?.startPictureInPicture().catch(() => Alert.alert('Picture in picture', 'Not available on this device.'))} />
-                      <Bare icon="gearshape.fill" label={`Quality, ${quality}`} onPress={settingsMenu} />
-                      <Bare icon="xmark" label="Close video" onPress={closeVideo} />
+                      {subs.length ? <Bare icon={player.subtitleTrack ? 'captions.bubble.fill' : 'captions.bubble'} label={tr('Captions')} onPress={() => { touch(); setSubtitle(player, player.subtitleTrack ? null : subs[0]); }} /> : null}
+                      <Bare icon="pip.enter" label={tr('Picture in picture')} onPress={() => view.current?.startPictureInPicture().catch(() => Alert.alert(tr('Picture in picture'), tr('Not available on this device.')))} />
+                      <Bare icon="gearshape.fill" label={tr('Quality, {quality}', { quality: quality })} onPress={settingsMenu} />
+                      <Bare icon="xmark" label={tr('Close video')} onPress={closeVideo} />
                     </View>
                     <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 44 }}>
                       {loading ? (
                         <ActivityIndicator color="#fff" size="large" />
                       ) : (
                         <>
-                          <Bare icon="gobackward.10" size={26} label="Back 10 seconds" onPress={() => { touch(); player.seekBy(-10); }} />
-                          <Pressable onPress={() => { touch(); if (ended) { setEnded(false); player.replay(); } else if (isPlaying) player.pause(); else player.play(); }} accessibilityRole="button" accessibilityLabel={ended ? 'Replay' : isPlaying ? 'Pause' : 'Play'} style={st.big}>
+                          <Bare icon="gobackward.10" size={26} label={tr('Back 10 seconds')} onPress={() => { touch(); player.seekBy(-10); }} />
+                          <Pressable onPress={() => { touch(); if (ended) { setEnded(false); player.replay(); } else if (isPlaying) player.pause(); else player.play(); }} accessibilityRole="button" accessibilityLabel={ended ? tr('Replay') : isPlaying ? tr('Pause') : tr('Play')} style={st.big}>
                             <Icon name={ended ? 'arrow.triangle.2.circlepath' : isPlaying ? 'pause.fill' : 'play.fill'} size={30} color="#fff" />
                           </Pressable>
-                          {related[0] ? <Bare icon="forward.fill" size={24} label="Next video" onPress={() => openVideo(related[0])} /> : <Bare icon="goforward.10" size={26} label="Forward 10 seconds" onPress={() => { touch(); player.seekBy(10); }} />}
+                          {related[0] ? <Bare icon="forward.fill" size={24} label={tr('Next video')} onPress={() => openVideo(related[0])} /> : <Bare icon="goforward.10" size={26} label={tr('Forward 10 seconds')} onPress={() => { touch(); player.seekBy(10); }} />}
                         </>
                       )}
                     </View>
@@ -409,13 +410,13 @@ function Watch() {
                       {live ? (
                         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#ff3b30' }} />
-                          <Text style={st.time}>LIVE</Text>
+                          <Text style={st.time}>{tr('LIVE')}</Text>
                         </View>
                       ) : (
                         <Text style={st.time}>{clock(currentTime)} <Text style={[st.time, { color: 'rgba(255,255,255,.7)' }]}>/ {clock(duration)}</Text></Text>
                       )}
                       <View style={{ flex: 1 }} />
-                      <Bare icon="arrow.up.left.and.arrow.down.right" size={18} label="Full screen" onPress={() => { setFull(true); view.current?.enterFullscreen().catch(() => setFull(false)); }} />
+                      <Bare icon="arrow.up.left.and.arrow.down.right" size={18} label={tr('Full screen')} onPress={() => { setFull(true); view.current?.enterFullscreen().catch(() => setFull(false)); }} />
                     </View>
                   </View>
                 ) : null}
@@ -425,14 +426,14 @@ function Watch() {
 
           {/* Mini bar (Android): title, play/pause, close. On iOS the tab-bar accessory shows it. */}
           <Animated.View pointerEvents={mini && !NATIVE_DOCK ? 'auto' : 'none'} style={{ flex: 1, height: MINI_H, opacity: miniOp, flexDirection: 'row', alignItems: 'center', display: pipA ? 'none' : 'flex' }}>
-            <Pressable onPress={() => ctl.go(0)} style={{ flex: 1, minWidth: 0, paddingHorizontal: 10 }} accessibilityRole="button" accessibilityLabel={`Expand ${title}`}>
+            <Pressable onPress={() => ctl.go(0)} style={{ flex: 1, minWidth: 0, paddingHorizontal: 10 }} accessibilityRole="button" accessibilityLabel={tr('Expand {title}', { title: title })}>
               <Text style={{ color: '#fff', fontSize: 14, fontWeight: '700' }} numberOfLines={1}>{title}</Text>
               <Text style={{ color: 'rgba(255,255,255,.6)', fontSize: 12 }} numberOfLines={1}>{channel}</Text>
             </Pressable>
-            <Pressable onPress={() => (isPlaying ? player.pause() : player.play())} hitSlop={8} accessibilityRole="button" accessibilityLabel={isPlaying ? 'Pause' : 'Play'} style={{ padding: 8 }}>
+            <Pressable onPress={() => (isPlaying ? player.pause() : player.play())} hitSlop={8} accessibilityRole="button" accessibilityLabel={isPlaying ? tr('Pause') : tr('Play')} style={{ padding: 8 }}>
               {loading ? <ActivityIndicator color="#fff" /> : <Icon name={isPlaying ? 'pause.fill' : 'play.fill'} size={22} color="#fff" />}
             </Pressable>
-            <Pressable onPress={closeVideo} hitSlop={8} accessibilityRole="button" accessibilityLabel="Close video" style={{ padding: 8, marginRight: 6 }}>
+            <Pressable onPress={closeVideo} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Close video')} style={{ padding: 8, marginRight: 6 }}>
               <Icon name="xmark" size={20} color="#fff" />
             </Pressable>
           </Animated.View>
@@ -447,12 +448,12 @@ function Watch() {
         <Animated.View pointerEvents={mini ? 'none' : 'auto'} style={{ flex: 1, opacity: bodyOp, display: pipA ? 'none' : 'flex' }}>
           {!live && !failed ? <SeekLine position={currentTime} buffered={bufferedPosition} duration={duration} active={controls} onSeek={(s) => { touch(); setEnded(false); setTime(player, s); }} /> : null}
           <ScrollView ref={scroll as never} contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
-            <Pressable onPress={() => setShowDesc(!showDesc)} style={{ paddingHorizontal: 16, paddingTop: 14 }} accessibilityRole="button" accessibilityLabel="Show description">
+            <Pressable onPress={() => setShowDesc(!showDesc)} style={{ paddingHorizontal: 16, paddingTop: 14 }} accessibilityRole="button" accessibilityLabel={tr('Show description')}>
               <Text style={{ color: '#fff', fontSize: 20, fontWeight: '800', letterSpacing: -0.3, lineHeight: 26 }} numberOfLines={showDesc ? undefined : 2}>{title || ' '}</Text>
               <Text style={{ color: 'rgba(255,255,255,.62)', fontSize: 13, marginTop: 6 }} numberOfLines={showDesc ? undefined : 1}>
                 {[likes, page?.views, page?.ago].filter(Boolean).join('   ')}
                 {'  '}
-                <Text style={{ color: '#fff', fontWeight: '700' }}>{showDesc ? 'less' : 'more'}</Text>
+                <Text style={{ color: '#fff', fontWeight: '700' }}>{showDesc ? tr('less') : tr('more')}</Text>
               </Text>
               {showDesc && page?.description ? <Text style={{ color: 'rgba(255,255,255,.85)', fontSize: 14, lineHeight: 20, marginTop: 10, backgroundColor: 'rgba(255,255,255,.08)', borderRadius: 12, padding: 12 }} selectable>{page.description}</Text> : null}
             </Pressable>
@@ -466,7 +467,7 @@ function Watch() {
                   router.push({ pathname: '/artist/[id]', params: { id: cid } });
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`Channel ${channel}`}
+                accessibilityLabel={tr('Channel {channel}', { channel: channel })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexShrink: 1 }}>
                 {page?.channel.avatar ? <Image source={{ uri: page.channel.avatar }} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#272727' }} /> : <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#272727' }} />}
                 <View style={{ flexShrink: 1 }}>
@@ -475,22 +476,22 @@ function Watch() {
                 </View>
               </Pressable>
               <Pressable onPress={subscribe} accessibilityRole="button" style={({ pressed }) => [st.subscribe, subscribed && { backgroundColor: '#272727' }, { opacity: pressed ? 0.75 : 1 }]}>
-                <Text style={{ color: subscribed ? '#fff' : '#0f0f0f', fontSize: 14, fontWeight: '700' }}>{subscribed ? 'Subscribed' : 'Subscribe'}</Text>
+                <Text style={{ color: subscribed ? '#fff' : '#0f0f0f', fontSize: 14, fontWeight: '700' }}>{subscribed ? tr('Subscribed') : tr('Subscribe')}</Text>
               </Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16, marginTop: 14 }}>
-              <Action icon={rating === 'like' ? 'hand.thumbsup.fill' : 'hand.thumbsup'} label={page?.likes != null ? compact(page.likes + (rating === 'like' ? 1 : 0)) : 'Like'} onPress={() => rate('like')} />
+              <Action icon={rating === 'like' ? 'hand.thumbsup.fill' : 'hand.thumbsup'} label={page?.likes != null ? compact(page.likes + (rating === 'like' ? 1 : 0)) : tr('Like')} onPress={() => rate('like')} />
               <Action icon={rating === 'dislike' ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'} label="" a11y="Dislike" onPress={() => rate('dislike')} />
-              <Action icon="arrowshape.turn.up.right" label="Share" onPress={() => Share.share({ message: `https://youtu.be/${id}` })} />
-              <Action icon="music.note" label="Audio" onPress={asAudio} />
-              <Action icon="text.append" label="Save" onPress={() => openPlaylistPicker([track])} />
+              <Action icon="arrowshape.turn.up.right" label={tr('Share')} onPress={() => Share.share({ message: `https://youtu.be/${id}` })} />
+              <Action icon="music.note" label={tr('Audio')} onPress={asAudio} />
+              <Action icon="text.append" label={tr('Save')} onPress={() => openPlaylistPicker([track])} />
               <Action icon="ellipsis" label="" a11y="More" onPress={more} />
             </ScrollView>
 
             {page?.comments ? (
-              <Pressable onPress={openComments} style={({ pressed }) => [st.card, { opacity: pressed ? 0.8 : 1 }]} accessibilityRole="button" accessibilityLabel="Open comments">
+              <Pressable onPress={openComments} style={({ pressed }) => [st.card, { opacity: pressed ? 0.8 : 1 }]} accessibilityRole="button" accessibilityLabel={tr('Open comments')}>
                 <Text style={{ color: '#fff', fontSize: 16, fontWeight: '700' }}>
-                  Comments <Text style={{ color: 'rgba(255,255,255,.6)', fontWeight: '500' }}>{page.comments.count ?? ''}</Text>
+                  {tr('Comments') + '  '}<Text style={{ color: 'rgba(255,255,255,.6)', fontWeight: '500' }}>{page.comments.count ?? ''}</Text>
                 </Text>
                 {page.comments.first ? (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10 }}>
@@ -510,9 +511,9 @@ function Watch() {
                 onPress={() => openVideo(r)}
                 onMore={() =>
                   Alert.alert(r.title, undefined, [
-                    { text: 'Play as audio', onPress: () => { player.pause(); closeVideo(); playRadio({ id: r.id, title: r.title, artists: [{ name: r.channel }], thumb: r.thumb ?? '', isVideo: true }); } },
-                    { text: 'Share', onPress: () => Share.share({ message: `https://youtu.be/${r.id}` }) },
-                    { text: 'Cancel', style: 'cancel' },
+                    { text: tr('Play as audio'), onPress: () => { player.pause(); closeVideo(); playRadio({ id: r.id, title: r.title, artists: [{ name: r.channel }], thumb: r.thumb ?? '', isVideo: true }); } },
+                    { text: tr('Share'), onPress: () => Share.share({ message: `https://youtu.be/${r.id}` }) },
+                    { text: tr('Cancel'), style: 'cancel' },
                   ])
                 }
               />
@@ -531,7 +532,7 @@ function Watch() {
 
 function RelatedCard({ v, width, onPress, onMore }: { v: RelatedVideo; width: number; onPress: () => void; onMore: () => void }) {
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => ({ marginTop: 18, opacity: pressed ? 0.85 : 1 })} accessibilityRole="button" accessibilityLabel={`Play ${v.title}`}>
+    <Pressable onPress={onPress} style={({ pressed }) => ({ marginTop: 18, opacity: pressed ? 0.85 : 1 })} accessibilityRole="button" accessibilityLabel={tr('Play {title}', { title: v.title })}>
       <View style={{ width, height: Math.round((width * 9) / 16), backgroundColor: '#272727' }}>
         <Image source={{ uri: v.thumb }} style={StyleSheet.absoluteFill} contentFit="cover" transition={120} recyclingKey={v.id} />
         {v.duration ? (
@@ -546,7 +547,7 @@ function RelatedCard({ v, width, onPress, onMore }: { v: RelatedVideo; width: nu
           <Text style={{ color: '#fff', fontSize: 15, fontWeight: '600', lineHeight: 20 }} numberOfLines={2}>{v.title}</Text>
           <Text style={{ color: 'rgba(255,255,255,.6)', fontSize: 12, marginTop: 3 }} numberOfLines={1}>{[v.channel, v.meta].filter(Boolean).join(' · ')}</Text>
         </View>
-        <Pressable onPress={onMore} hitSlop={10} accessibilityRole="button" accessibilityLabel="More options" style={{ paddingTop: 2 }}>
+        <Pressable onPress={onMore} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('More options')} style={{ paddingTop: 2 }}>
           <Icon name="ellipsis" size={16} color="#fff" />
         </Pressable>
       </View>
@@ -597,7 +598,7 @@ function SeekLine({ position, buffered, duration, active, onSeek }: { position: 
       onResponderMove={(e) => setDrag(t.frac(e.nativeEvent.pageX))}
       onResponderRelease={(e) => { const f = t.frac(e.nativeEvent.pageX); setDrag(null); if (duration) onSeek(f * duration); }}
       accessibilityRole="adjustable"
-      accessibilityLabel="Seek">
+      accessibilityLabel={tr('Seek')}>
       <View style={{ height: 3, backgroundColor: 'rgba(255,255,255,.25)' }}>
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${buf * 100}%`, backgroundColor: 'rgba(255,255,255,.45)' }} />
         <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${frac * 100}%`, backgroundColor: '#ff0033' }} />

@@ -14,10 +14,11 @@ import { useNow } from '@/lib/hooks';
 import { playQueue } from '@/lib/player';
 import type { Track } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 const META = {
-  liked: { title: 'Liked songs', sub: 'Kept on this phone', icon: 'heart.fill' },
-  downloads: { title: 'Downloads', sub: 'Plays offline', icon: 'arrow.down.circle.fill' },
-  top: { title: 'Most played', sub: 'Last 30 days', icon: 'flame.fill' },
+  liked: { title: tr('Liked songs'), sub: tr('Kept on this phone'), icon: 'heart.fill' },
+  downloads: { title: tr('Downloads'), sub: tr('Plays offline'), icon: 'arrow.down.circle.fill' },
+  top: { title: tr('Most played'), sub: tr('Last 30 days'), icon: 'flame.fill' },
 } as const;
 
 export default function Collection() {
@@ -38,15 +39,15 @@ export default function Collection() {
     <DetailScreen thumb={list[0]?.thumb}>
       <Hero thumb={list[0]?.thumb} title={meta.title} subtitle={meta.sub} meta={`${list.length} songs${kind === 'downloads' ? ` · ${fmtBytes(downloadsSize())}` : ''}`} />
       <PlayAllBar tracks={list} title={meta.title} onDownload={kind !== 'downloads' ? () => downloadAll(list) : undefined} />
-      {pending ? <Text style={{ color: C.roseSoft, textAlign: 'center', marginTop: 12 }}>Downloading {pending}…</Text> : null}
-      {!list.length ? <Empty icon={meta.icon} title={`No ${meta.title.toLowerCase()} yet`} /> : null}
+      {pending ? <Text style={{ color: C.roseSoft, textAlign: 'center', marginTop: 12 }}>{tr('Downloading {pending}…', { pending: pending })}</Text> : null}
+      {!list.length ? <Empty icon={meta.icon} title={tr('No {toLowerCase} yet', { toLowerCase: meta.title.toLowerCase() })} /> : null}
       <View style={{ marginTop: 12 }}>
         <Progressive items={list} render={(t, i) => (
           <SongRow
             key={t.id}
             track={t}
             index={kind === 'top' ? i + 1 : undefined}
-            subtitle={kind === 'top' && t.plays ? `${t.plays} plays` : undefined}
+            subtitle={kind === 'top' && t.plays ? tr('{plays} plays', { plays: t.plays }) : undefined}
             onPress={() => playQueue(list, i, meta.title)}
             onMore={() => openActions(t)}
           />
@@ -57,11 +58,11 @@ export default function Collection() {
           <Button
             kind="danger"
             icon="trash"
-            label="Remove all downloads"
+            label={tr('Remove all downloads')}
             onPress={() =>
-              Alert.alert('Remove all downloads?', 'The files are deleted from this phone. You can download them again later.', [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Remove', style: 'destructive', onPress: () => { list.forEach((t) => removeDownload(t.id)); setTick((x) => x + 1); } },
+              Alert.alert(tr('Remove all downloads?'), tr('The files are deleted from this phone. You can download them again later.'), [
+                { text: tr('Cancel'), style: 'cancel' },
+                { text: tr('Remove'), style: 'destructive', onPress: () => { list.forEach((t) => removeDownload(t.id)); setTick((x) => x + 1); } },
               ])
             }
           />

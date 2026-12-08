@@ -1,6 +1,6 @@
 import { createAudioPlaylist, setAudioModeAsync, type AudioPlaylist, type AudioPlaylistStatus, type AudioSource } from 'expo-audio';
 import { File } from 'expo-file-system';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 import { create } from 'zustand';
 
 import { getSong, kvGet, kvSet, recordPlay, upsertSong } from './db';
@@ -292,11 +292,7 @@ async function prefetchNext() {
     }
     pl.add(src);
     slots.push(t.id);
-    // Keep at most one previous track behind the current one.
-    while (pl.currentIndex > 1) {
-      pl.remove(0);
-      slots.shift();
-    }
+    trimBehind();
   } catch {
     // resolve failure: loadCursor will retry when we get there
     failed = true;
@@ -306,6 +302,23 @@ async function prefetchNext() {
   // The queue may have moved on during the load; make sure the right song is preloaded.
   const want = nextCursor();
   if (!failed && want != null && pl && slots[pl.currentIndex + 1] !== trackAt(want)?.id && get().repeat !== 'one') void Promise.resolve().then(prefetchNext);
+}
+
+/**
+ * Keeps at most one previous track behind the current one. On iOS, expo-audio rebuilds the whole
+ * native queue when a track before the current one is removed, which restarts the current song
+ * from 0 — so there it is done only while paused, and the position is put back afterwards.
+ */
+function trimBehind() {
+  if (!pl || pl.currentIndex <= 1) return;
+  if (Platform.OS === 'ios' && pl.playing) return;
+  const at = Platform.OS === 'ios' ? pl.currentTime : 0;
+  quiet();
+  while (pl.currentIndex > 1) {
+    pl.remove(0);
+    slots.shift();
+  }
+  if (at > 0) pl.seekTo(at);
 }
 
 /**
@@ -342,6 +355,7 @@ let finishedId: string | null = null;
 function onStatus(st: AudioPlaylistStatus) {
   const now = Date.now();
   if (st.playing && lastTick) listenedMs += now - lastTick;
+  if (!st.playing && get().playing && !loading) trimBehind();
   lastTick = st.playing ? now : 0;
   set({ playing: st.playing, buffering: st.isBuffering && !st.isLoaded, position: st.currentTime, duration: st.duration || get().duration });
 

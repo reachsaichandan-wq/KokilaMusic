@@ -9,6 +9,7 @@ import { bestThumb, toItem, toItems, toShelves, toTrack, txt } from './normalize
 import { canHostHls } from '../hls-host';
 import { buildAdaptiveHls, pickAdaptive } from './adaptive-hls';
 
+import { tr } from '@/lib/i18n';
 /** Same shape as youtubei.js's ICache. */
 interface ICache { cache_dir: string; get(key: string): Promise<ArrayBuffer | undefined>; set(key: string, value: ArrayBuffer): Promise<void>; remove(key: string): Promise<void> }
 
@@ -171,7 +172,7 @@ export async function quickPicks(seedId?: string): Promise<Shelf | null> {
     try {
       const up: any = await c.music.getUpNext(seed, true);
       const items = toItems(up?.contents ?? []).filter((i) => i.kind === 'song' || i.kind === 'video').slice(0, 20);
-      if (items.length >= 4) return { title: 'Quick picks', subtitle: 'Let’s start with a radio', items, layout: 'list' };
+      if (items.length >= 4) return { title: tr('Quick picks'), subtitle: tr('Let’s start with a radio'), items, layout: 'list' };
     } catch { /* try the next seed */ }
   }
   return null;

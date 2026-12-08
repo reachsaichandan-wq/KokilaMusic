@@ -11,6 +11,7 @@ import { useLoad } from '@/lib/hooks';
 import { getLyrics } from '@/lib/lyrics';
 import { seek, togglePlay, usePlayer } from '@/lib/player';
 
+import { tr } from '@/lib/i18n';
 const stamp = (s: number) => {
   const m = Math.floor(s / 60);
   const r = s - m * 60;
@@ -41,25 +42,25 @@ export default function LyricsEditor() {
     if (!cur || !done) return;
     const body = t.map((s, i) => `[${stamp(s)}]${lines[i]}`).join('\n');
     cacheLyrics(cur.id, 'mine', true, body);
-    Alert.alert('Saved', `${done} timed lines saved on this phone for ${cur.title}.`, [{ text: 'OK', onPress: () => router.back() }]);
+    Alert.alert(tr('Saved'), tr('{done} timed lines saved on this phone for {title}.', { done: done, title: cur.title }), [{ text: 'OK', onPress: () => router.back() }]);
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top + 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-        <IconButton name="xmark" label="Close" onPress={() => router.back()} />
-        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>Sync lyrics</Text>
-        <Button kind="rose" label="Save" onPress={save} disabled={!done} />
+        <IconButton name="xmark" label={tr('Close')} onPress={() => router.back()} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>{tr('Sync lyrics')}</Text>
+        <Button kind="rose" label={tr('Save')} onPress={save} disabled={!done} />
       </View>
       {!cur ? (
-        <Empty title="Nothing playing" body="Play a song, then open Sync lyrics from the lyrics screen." />
+        <Empty title={tr('Nothing playing')} body={tr('Play a song, then open Sync lyrics from the lyrics screen.')} />
       ) : loading ? (
         <Loading />
       ) : !lines.length ? (
-        <Empty icon="quote.bubble" title="No lyrics text to sync" body="This needs plain lyrics first; none were found for this song." />
+        <Empty icon="quote.bubble" title={tr('No lyrics text to sync')} body={tr('This needs plain lyrics first; none were found for this song.')} />
       ) : (
         <>
-          <Text style={{ color: C.text2, fontSize: 13, paddingHorizontal: 20, marginTop: 10 }}>Play the song and tap the big button as each line starts.</Text>
+          <Text style={{ color: C.text2, fontSize: 13, paddingHorizontal: 20, marginTop: 10 }}>{tr('Play the song and tap the big button as each line starts.')}</Text>
           <FlatList
             data={lines}
             keyExtractor={(_, i) => String(i)}
@@ -74,9 +75,9 @@ export default function LyricsEditor() {
           <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 18, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <Button kind="glass" label="−3s" onPress={back} />
             <Pressable onPress={tap} disabled={done >= lines.length} accessibilityRole="button" style={{ flex: 1, height: 60, borderRadius: 30, backgroundColor: done >= lines.length ? C.card : C.rose, alignItems: 'center', justifyContent: 'center' }}>
-              <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>{done >= lines.length ? 'All lines timed' : `Tap line ${done + 1} of ${lines.length}`}</Text>
+              <Text style={{ color: '#fff', fontSize: 17, fontWeight: '800' }}>{done >= lines.length ? tr('All lines timed') : tr('Tap line {n} of {length}', { n: done + 1, length: lines.length })}</Text>
             </Pressable>
-            <IconButton name={playing ? 'pause.fill' : 'play.fill'} label={playing ? 'Pause' : 'Play'} onPress={togglePlay} />
+            <IconButton name={playing ? 'pause.fill' : 'play.fill'} label={playing ? tr('Pause') : tr('Play')} onPress={togglePlay} />
           </View>
         </>
       )}

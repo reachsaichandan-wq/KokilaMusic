@@ -19,6 +19,7 @@ import { analyticsScreen, startAnalytics } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { initPlayer } from '@/lib/player';
 import { startWatchBridge } from '@/lib/watch';
+import { syncDirection } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
 import { EvaluatorHost } from '@/lib/yt/evaluator';
 
@@ -40,6 +41,7 @@ export default function RootLayout() {
     (async () => {
       getDb();
       useSettings.getState().hydrate();
+      syncDirection();
       startAnalytics();
       await loadAccount();
       await initPlayer();

@@ -9,6 +9,7 @@ import { C } from '@/constants/theme';
 import { usePlayer } from '@/lib/player';
 import { useSettings, type PlayerStyle } from '@/lib/settings';
 
+import { tr } from '@/lib/i18n';
 const STYLES: { k: PlayerStyle; bg: [string, string]; art: number; radius: number; wave?: boolean }[] = [
   { k: 'ytm', bg: ['#3a1a1a', '#120a0a'], art: 54, radius: 8 },
   { k: 'spotify', bg: ['#1f3a2e', '#101214'], art: 50, radius: 6 },
@@ -27,13 +28,13 @@ export default function Appearance() {
   const setTheme = (t: 'dark' | 'amoled') => {
     if (t === s.theme) return;
     s.set('theme', t);
-    Alert.alert('Theme saved', 'Restart the app to apply the new background everywhere.');
+    Alert.alert(tr('Theme saved'), tr('Restart the app to apply the new background everywhere.'));
   };
 
   return (
-    <SettingsPage title="Appearance">
-      <Cap>NOW PLAYING STYLE</Cap>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Player style" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+    <SettingsPage title={tr('Appearance')}>
+      <Cap>{tr('NOW PLAYING STYLE')}</Cap>
+      <View accessibilityRole="radiogroup" accessibilityLabel={tr('Player style')} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {STYLES.map((x) => {
           const on = s.playerStyle === x.k;
           return (
@@ -61,15 +62,15 @@ export default function Appearance() {
       {hasTrack ? (
         <Pressable onPress={() => router.push('/player')} accessibilityRole="button" style={{ marginTop: 14, alignSelf: 'flex-start' }}>
           <Glass style={{ borderRadius: 18, paddingHorizontal: 16, height: 36, justifyContent: 'center' }}>
-            <Text style={{ color: C.text, fontSize: 13, fontWeight: '700' }}>Preview with current song</Text>
+            <Text style={{ color: C.text, fontSize: 13, fontWeight: '700' }}>{tr('Preview with current song')}</Text>
           </Glass>
         </Pressable>
       ) : (
-        <Note>Play a song to preview the style.</Note>
+        <Note>{tr('Play a song to preview the style.')}</Note>
       )}
 
-      <Cap>THEME</Cap>
-      <View accessibilityRole="radiogroup" accessibilityLabel="Theme" style={{ flexDirection: 'row', gap: 14 }}>
+      <Cap>{tr('THEME')}</Cap>
+      <View accessibilityRole="radiogroup" accessibilityLabel={tr('Theme')} style={{ flexDirection: 'row', gap: 14 }}>
         {([['dark', 'Dark', '#14141a'], ['amoled', 'AMOLED', '#000000']] as const).map(([k, n, c]) => {
           const on = s.theme === k;
           return (
@@ -82,9 +83,9 @@ export default function Appearance() {
       </View>
 
       <Group>
-        <SwitchRow first title="Liquid Glass effect" sub="Blurred artwork behind the player and pages" value={s.blurBackground} onChange={(v) => s.set('blurBackground', v)} />
+        <SwitchRow first title={tr('Liquid Glass effect')} sub={tr('Blurred artwork behind the player and pages')} value={s.blurBackground} onChange={(v) => s.set('blurBackground', v)} />
       </Group>
-      <Note>Light theme and alternate app icons need a future app build; they are not available yet.</Note>
+      <Note>{tr('Light theme and alternate app icons need a future app build; they are not available yet.')}</Note>
     </SettingsPage>
   );
 }

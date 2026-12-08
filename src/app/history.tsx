@@ -12,6 +12,7 @@ import { clearHistory, clearSearchHistory, historyByDay, removeSearch, searchHis
 import { playQueue } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
 
+import { tr } from '@/lib/i18n';
 const dayLabel = (ms: number) => {
   const d = new Date(ms);
   const today = new Date();
@@ -45,24 +46,24 @@ export default function History() {
       right={
         <IconButton
           name="trash"
-          label="Clear history"
+          label={tr('Clear history')}
           onPress={() =>
             tab === 'Played'
-              ? confirmDelete('Clear listening history?', 'Stats, Replay Mix and recently played are reset. This cannot be undone.', () => { clearHistory(); bump((x) => x + 1); })
-              : confirmDelete('Clear search history?', 'This cannot be undone.', () => { clearSearchHistory(); bump((x) => x + 1); })
+              ? confirmDelete(tr('Clear listening history?'), tr('Stats, Replay Mix and recently played are reset. This cannot be undone.'), () => { clearHistory(); bump((x) => x + 1); })
+              : confirmDelete(tr('Clear search history?'), tr('This cannot be undone.'), () => { clearSearchHistory(); bump((x) => x + 1); })
           }
         />
       }>
-      <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', paddingHorizontal: 16 }}>History</Text>
+      <Text accessibilityRole="header" style={{ color: C.text, fontSize: 32, fontWeight: '800', paddingHorizontal: 16 }}>{tr('History')}</Text>
       <View style={{ marginTop: 12 }}>
         <ChipRow items={['Played', 'Searches']} active={tab} onSelect={setTab} />
       </View>
       <View style={{ paddingHorizontal: 16 }}>
         <Group>
           {tab === 'Played' ? (
-            <SwitchRow first title="Pause history" sub="Stops saving plays and recommendations from new plays" value={!tracking} onChange={(v) => set('localTracking', !v)} />
+            <SwitchRow first title={tr('Pause history')} sub={tr('Stops saving plays and recommendations from new plays')} value={!tracking} onChange={(v) => set('localTracking', !v)} />
           ) : (
-            <SwitchRow first title="Pause search history" sub="New searches are not saved" value={!saveSearch} onChange={(v) => set('saveSearchHistory', !v)} />
+            <SwitchRow first title={tr('Pause search history')} sub={tr('New searches are not saved')} value={!saveSearch} onChange={(v) => set('saveSearchHistory', !v)} />
           )}
         </Group>
       </View>
@@ -78,7 +79,7 @@ export default function History() {
             </View>
           ))
         ) : (
-          <Empty icon="clock" title="Nothing played yet" body={tracking ? 'Songs you play show up here, grouped by day.' : 'History is paused.'} />
+          <Empty icon="clock" title={tr('Nothing played yet')} body={tracking ? tr('Songs you play show up here, grouped by day.') : tr('History is paused.')} />
         )
       ) : searches.length ? (
         <View style={{ paddingHorizontal: 16, marginTop: 10 }}>
@@ -86,12 +87,12 @@ export default function History() {
             <Pressable key={q} onPress={() => router.push({ pathname: '/search', params: { q } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, height: 52, borderBottomWidth: 1, borderBottomColor: C.hairline }} accessibilityRole="button">
               <Icon name="clock" size={18} color={C.text2} />
               <Text style={{ color: C.text, fontSize: 16, flex: 1 }} numberOfLines={1}>{q}</Text>
-              <IconButton glass={false} name="xmark" size={14} color={C.text2} label={`Remove ${q}`} onPress={() => { removeSearch(q); bump((x) => x + 1); }} />
+              <IconButton glass={false} name="xmark" size={14} color={C.text2} label={tr('Remove {q}', { q: q })} onPress={() => { removeSearch(q); bump((x) => x + 1); }} />
             </Pressable>
           ))}
         </View>
       ) : (
-        <Empty icon="magnifyingglass" title="No searches" />
+        <Empty icon="magnifyingglass" title={tr('No searches')} />
       )}
     </DetailScreen>
   );

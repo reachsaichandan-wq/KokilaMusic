@@ -6,8 +6,8 @@ import { Text } from './text';
 import { C } from '@/constants/theme';
 import type { PlayerStyle } from '@/lib/settings';
 
-export const LANGS: [string, string][] = [['en', 'English'], ['hi', 'हिन्दी'], ['te', 'తెలుగు'], ['ta', 'தமிழ்'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['ja', '日本語'], ['ko', '한국어'], ['pt', 'Português'], ['vi', 'Tiếng Việt'], ['id', 'Bahasa Indonesia']];
-export const STYLE_NAMES: Record<PlayerStyle, string> = { ytm: 'Music', aurora: 'Aurora', glass: 'Poster', classic: 'Classic', expressive: 'Expressive', waveform: 'Waveform', spotify: 'Spotify' };
+import { tr } from '@/lib/i18n';
+export const STYLE_NAMES: Record<PlayerStyle, string> = { ytm: tr('Music'), aurora: 'Aurora', glass: tr('Poster'), classic: tr('Classic'), expressive: tr('Expressive'), waveform: tr('Waveform'), spotify: 'Spotify' };
 
 /** Frame for Settings and its sub-pages: back button, large title, padded body. */
 export function SettingsPage({ title, children, right }: { title: string; children: ReactNode; right?: ReactNode }) {
@@ -28,8 +28,8 @@ export const Note = ({ children }: { children: ReactNode }) => (
 );
 
 export function choose<T extends string | number>(title: string, options: [T, string][], onPick: (v: T) => void) {
-  Alert.alert(title, undefined, [...options.map(([v, label]) => ({ text: label, onPress: () => onPick(v) })), { text: 'Cancel', style: 'cancel' as const }]);
+  Alert.alert(title, undefined, [...options.map(([v, label]) => ({ text: label, onPress: () => onPick(v) })), { text: tr('Cancel'), style: 'cancel' as const }]);
 }
 
 export const confirmDelete = (title: string, body: string, action: () => void, verb = 'Delete') =>
-  Alert.alert(title, body, [{ text: 'Cancel', style: 'cancel' }, { text: verb, style: 'destructive', onPress: action }]);
+  Alert.alert(title, body, [{ text: tr('Cancel'), style: 'cancel' }, { text: verb, style: 'destructive', onPress: action }]);

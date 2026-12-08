@@ -7,6 +7,7 @@ import { ChipRow, Empty, IconButton } from '@/components/ui';
 import { C, Font } from '@/constants/theme';
 import { clearLog, useLog, type Level } from '@/lib/log';
 
+import { tr } from '@/lib/i18n';
 const COLOR: Record<Level, string> = { I: C.mint, W: '#FFD27A', E: C.danger };
 const FILTERS = ['All', 'Warnings', 'Errors'];
 const t = (ms: number) => new Date(ms).toTimeString().slice(0, 8);
@@ -16,15 +17,15 @@ export default function AppLog() {
   const entries = useLog((s) => s.entries);
   const [f, setF] = useState('All');
   const shown = entries.filter((e) => f === 'All' || (f === 'Warnings' ? e.level === 'W' : e.level === 'E'));
-  const share = () => Share.share({ message: entries.map((e) => `${t(e.at)} ${e.level} ${e.tag}: ${e.msg}`).join('\n') || 'Empty log' });
+  const share = () => Share.share({ message: entries.map((e) => `${t(e.at)} ${e.level} ${e.tag}: ${e.msg}`).join('\n') || tr('Empty log') });
 
   return (
     <SettingsPage
-      title="App log"
+      title={tr('App log')}
       right={
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <IconButton name="square.and.arrow.up" label="Share log" onPress={share} />
-          <IconButton name="trash" label="Clear log" onPress={clearLog} />
+          <IconButton name="square.and.arrow.up" label={tr('Share log')} onPress={share} />
+          <IconButton name="trash" label={tr('Clear log')} onPress={clearLog} />
         </View>
       }>
       <View style={{ marginHorizontal: -16, marginTop: 12 }}>
@@ -42,7 +43,7 @@ export default function AppLog() {
           </View>
         ))
       ) : (
-        <Empty icon="checkmark.circle.fill" title="Nothing logged" body="Warnings and errors from this session appear here. Nothing is uploaded." />
+        <Empty icon="checkmark.circle.fill" title={tr('Nothing logged')} body={tr('Warnings and errors from this session appear here. Nothing is uploaded.')} />
       )}
     </SettingsPage>
   );

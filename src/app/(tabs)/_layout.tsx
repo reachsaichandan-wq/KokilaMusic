@@ -11,6 +11,7 @@ import { usePlayer } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
 import { useVideo } from '@/lib/video';
 
+import { tr } from '@/lib/i18n';
 function Accessory() {
   const placement = NativeTabs.BottomAccessory.usePlacement();
   // An open video takes the mini player's place.
@@ -36,19 +37,19 @@ function IosTabs() {
         </NativeTabs.BottomAccessory>
       ) : null}
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{tr('Home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="mixes">
-        <NativeTabs.Trigger.Label>Mixes</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{tr('Mixes')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'music.note', selected: 'music.note' }} md="queue_music" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="library">
-        <NativeTabs.Trigger.Label>Library</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{tr('Library')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'books.vertical', selected: 'books.vertical.fill' }} md="library_music" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="search" role="search">
-        <NativeTabs.Trigger.Label>Search</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>{tr('Search')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
       </NativeTabs.Trigger>
     </NativeTabs>

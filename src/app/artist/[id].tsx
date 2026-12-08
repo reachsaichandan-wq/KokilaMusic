@@ -13,6 +13,7 @@ import { playQueue, playRadio } from '@/lib/player';
 import { toggleSavedSynced } from '@/lib/sync';
 import { artist } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 type Artist = Awaited<ReturnType<typeof artist>>;
 
 // Shelves with a "more" page (Albums, Singles, Videos…) become tabs of the discography screen.
@@ -41,9 +42,9 @@ export default function ArtistScreen() {
   const more = () =>
     a &&
     Alert.alert(a.title, undefined, [
-      ...(a.shelves.some((s) => s.browseId) ? [{ text: 'Discography', onPress: () => openDiscography(a, a.shelves.find((s) => s.browseId)!.title) }] : []),
-      { text: 'Share', onPress: () => Share.share({ message: `${a.title} https://music.youtube.com/channel/${id}` }) },
-      { text: 'Cancel', style: 'cancel' as const },
+      ...(a.shelves.some((s) => s.browseId) ? [{ text: tr('Discography'), onPress: () => openDiscography(a, a.shelves.find((s) => s.browseId)!.title) }] : []),
+      { text: tr('Share'), onPress: () => Share.share({ message: `${a.title} https://music.youtube.com/channel/${id}` }) },
+      { text: tr('Cancel'), style: 'cancel' as const },
     ]);
 
   return (
@@ -51,7 +52,7 @@ export default function ArtistScreen() {
       thumb={a?.thumb}
       hero={hero}
       overlap={a ? 120 : 0}
-      actions={a ? <IconButton glass={false} name="ellipsis" label="More: discography, share" onPress={more} /> : null}>
+      actions={a ? <IconButton glass={false} name="ellipsis" label={tr('More: discography, share')} onPress={more} /> : null}>
       {err ? <ErrorView error={err} retry={load} /> : !a ? <Loading /> : (
         <View>
           {/* name over the bottom of the photo */}
@@ -64,21 +65,21 @@ export default function ArtistScreen() {
               minimumFontScale={0.4}>
               {a.title}
             </Text>
-            {a.subscribers ? <Text style={{ color: 'rgba(255,255,255,.85)', fontSize: 14, fontWeight: '600', marginTop: 2 }}>{a.subscribers} subscribers</Text> : null}
+            {a.subscribers ? <Text style={{ color: 'rgba(255,255,255,.85)', fontSize: 14, fontWeight: '600', marginTop: 2 }}>{tr('{subscribers} subscribers', { subscribers: a.subscribers })}</Text> : null}
           </View>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22, marginTop: 20 }}>
-            <Ring icon="dot.radiowaves.left.and.right" label="Start radio" onPress={() => a.tracks[0] && playRadio(a.tracks[0])} />
-            <Ring filled size={70} icon="shuffle" label="Shuffle play" onPress={() => a.tracks.length && playQueue(a.tracks, 0, a.title, { shuffle: true })} />
-            <Ring icon={saved ? 'person.badge.checkmark' : 'person.badge.plus'} label={saved ? 'Following' : 'Follow'} onPress={follow} />
+            <Ring icon="dot.radiowaves.left.and.right" label={tr('Start radio')} onPress={() => a.tracks[0] && playRadio(a.tracks[0])} />
+            <Ring filled size={70} icon="shuffle" label={tr('Shuffle play')} onPress={() => a.tracks.length && playQueue(a.tracks, 0, a.title, { shuffle: true })} />
+            <Ring icon={saved ? 'person.badge.checkmark' : 'person.badge.plus'} label={saved ? tr('Following') : tr('Follow')} onPress={follow} />
           </View>
 
           {a.tracks.length ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 28, marginBottom: 4 }}>
-              <Text style={{ flex: 1, color: C.text, fontSize: 20, fontWeight: '800' }}>Popular</Text>
+              <Text style={{ flex: 1, color: C.text, fontSize: 20, fontWeight: '800' }}>{tr('Popular')}</Text>
               {a.meta?.songsBrowseId ? (
-                <Pressable onPress={() => router.push({ pathname: '/playlist/[id]', params: { id: a.meta!.songsBrowseId!.replace(/^VL/, '') } })} accessibilityRole="button" accessibilityLabel="All songs" hitSlop={8}>
-                  <Text style={{ color: C.text2, fontSize: 13, fontWeight: '600' }}>More</Text>
+                <Pressable onPress={() => router.push({ pathname: '/playlist/[id]', params: { id: a.meta!.songsBrowseId!.replace(/^VL/, '') } })} accessibilityRole="button" accessibilityLabel={tr('All songs')} hitSlop={8}>
+                  <Text style={{ color: C.text2, fontSize: 13, fontWeight: '600' }}>{tr('More')}</Text>
                 </Pressable>
               ) : null}
             </View>

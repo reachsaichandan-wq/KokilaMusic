@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { applyTheme } from '@/constants/theme';
 
 import { kvGet, kvSet } from './db';
+import { deviceLanguage } from './i18n';
 
 export type PlayerStyle = 'ytm' | 'aurora' | 'glass' | 'classic' | 'expressive' | 'waveform' | 'spotify';
 
@@ -58,7 +59,8 @@ export interface Settings {
 }
 
 export const DEFAULTS: Settings = {
-  language: 'en',
+  // Phone language when the app has it; saved settings keep the user's choice.
+  language: deviceLanguage(),
   location: 'US',
   quality: 'high',
   normalizeVolume: true,

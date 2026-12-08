@@ -36,6 +36,7 @@ import {
 import { artistNames, fmtTime, itemToTrack, type Shelf, type Track } from '@/lib/types';
 import { chipQueue, queueMixes, rateVideo, related, videoFor, videoInfo, type QueueChip } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 // The YouTube Music layout: Song/Video switch, square cover, action chips, slim seek bar, a big
 // round play button, and the queue pulled up from the bottom over a full-bleed cover.
 
@@ -144,24 +145,24 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
 
       {/* Header */}
       <View style={{ position: 'absolute', top: headerTop, left: 8, right: 8, height: 52, flexDirection: 'row', alignItems: 'center' }}>
-        <Tap icon="chevron.down" label="Close player" onPress={dock.dismiss} />
-        <Tap icon={room === 'in_room' ? 'person.2.fill' : 'person.2'} label={room === 'in_room' ? 'Listen Together, in a room' : 'Listen Together'} dot={room === 'in_room'} onPress={() => router.push('/together')} />
+        <Tap icon="chevron.down" label={tr('Close player')} onPress={dock.dismiss} />
+        <Tap icon={room === 'in_room' ? 'person.2.fill' : 'person.2'} label={room === 'in_room' ? tr('Listen Together, in a room') : tr('Listen Together')} dot={room === 'in_room'} onPress={() => router.push('/together')} />
         <View style={{ flex: 1 }} />
         {Platform.OS === 'ios' ? (
-          <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel="AirPlay">
+          <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={tr('AirPlay')}>
             <VideoAirPlayButton tint={WHITE} activeTint="#ff4e6a" prioritizeVideoDevices={isVideo} style={{ width: 30, height: 30 }} />
           </View>
         ) : (
-          <Tap icon="airplayaudio" label="Sound output" onPress={() => router.push('/settings/playback')} />
+          <Tap icon="airplayaudio" label={tr('Sound output')} onPress={() => router.push('/settings/playback')} />
         )}
-        <Tap icon="ellipsis" label="More actions" onPress={() => openActions(cur)} />
+        <Tap icon="ellipsis" label={tr('More actions')} onPress={() => openActions(cur)} />
       </View>
 
       {/* Song / Video switch: centred on the screen, whatever sits either side. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', top: headerTop, left: 0, right: 0, height: 52, alignItems: 'center', justifyContent: 'center' }}>
         <View accessibilityRole="tablist" style={{ flexDirection: 'row', backgroundColor: 'rgba(0,0,0,.35)', borderRadius: 22, padding: 3 }}>
-          <Seg icon="headphones" label="Song" on={!isVideo} onPress={() => setMode('song')} />
-          <Seg icon="play.rectangle" label="Video" on={isVideo} onPress={() => setMode('video')} />
+          <Seg icon="headphones" label={tr('Song')} on={!isVideo} onPress={() => setMode('song')} />
+          <Seg icon="play.rectangle" label={tr('Video')} on={isVideo} onPress={() => setMode('video')} />
         </View>
       </View>
 
@@ -176,14 +177,14 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
             style={{ width: art, height: art, borderRadius: 14 }}
             contentFit="cover"
             transition={250}
-            accessibilityLabel={`Cover of ${cur.title}`}
+            accessibilityLabel={tr('Cover of {title}', { title: cur.title })}
           />
         )}
       </Animated.View>
 
       {/* Title and artist */}
       <Animated.View style={{ position: 'absolute', top: titleTop, left: 24, right: 24, height: TITLE, transform: [{ translateY: lerp(titleTop, titleOpen) }] }}>
-        <Pressable onPress={() => setShowRelated(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessibilityRole="button" accessibilityLabel={`${cur.title}, show related music`}>
+        <Pressable onPress={() => setShowRelated(true)} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessibilityRole="button" accessibilityLabel={tr('{title}, show related music', { title: cur.title })}>
           <Text style={{ color: WHITE, fontSize: 28, fontWeight: '800', letterSpacing: -0.3, flexShrink: 1 }} numberOfLines={1}>{cur.title}</Text>
           <Icon name="chevron.right" size={18} color={DIM} />
         </Pressable>
@@ -196,21 +197,21 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
       <Animated.View pointerEvents={open ? 'none' : 'auto'} style={{ position: 'absolute', top: titleTop + TITLE, left: 0, right: 0, height: CHIPS, opacity: fadeOut }}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 24, alignItems: 'center' }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: CHIP, borderRadius: 22, height: 44 }}>
-            <Pressable onPress={m.like} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 12, height: 44 }} accessibilityRole="button" accessibilityLabel={m.liked ? 'Liked' : 'Like'} accessibilityState={{ selected: m.liked }}>
+            <Pressable onPress={m.like} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 16, paddingRight: 12, height: 44 }} accessibilityRole="button" accessibilityLabel={m.liked ? tr('Liked') : tr('Like')} accessibilityState={{ selected: m.liked }}>
               <Icon name={m.liked ? 'hand.thumbsup.fill' : 'hand.thumbsup'} size={20} color={WHITE} />
               {m.rating?.likes ? <Text style={{ color: WHITE, fontSize: 15, fontWeight: '600' }}>{compact(m.rating.likes).replace('.0', '').toLowerCase()}</Text> : null}
             </Pressable>
             <View style={{ width: 1, height: 22, backgroundColor: 'rgba(255,255,255,.25)' }} />
-            <Pressable onPress={rate} style={{ paddingLeft: 12, paddingRight: 16, height: 44, justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Dislike" accessibilityState={{ selected: disliked }}>
+            <Pressable onPress={rate} style={{ paddingLeft: 12, paddingRight: 16, height: 44, justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel={tr('Dislike')} accessibilityState={{ selected: disliked }}>
               <Icon name={disliked ? 'hand.thumbsdown.fill' : 'hand.thumbsdown'} size={20} color={WHITE} />
             </Pressable>
           </View>
-          <Chip icon="quote.opening" label="Lyrics" onPress={() => router.push('/lyrics')} />
-          <Chip icon="text.badge.plus" label="Save" onPress={() => openPlaylistPicker([cur])} />
-          <Chip icon="square.and.arrow.up" label="Share" onPress={() => m.share(cur)} />
-          <Chip icon={m.dl != null ? 'arrow.down.circle.dotted' : m.downloaded ? 'checkmark.circle.fill' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : m.downloaded ? 'Downloaded' : 'Download'} onPress={m.save} />
-          <Chip icon="text.bubble" label="Comments" onPress={() => router.push({ pathname: '/comments', params: { id: cur.id } })} />
-          <Chip icon={p.sleepAt ? 'moon.fill' : 'moon'} label={p.sleepAt ? m.sleepLabel : 'Sleep timer'} onPress={() => router.push('/sleep')} />
+          <Chip icon="quote.opening" label={tr('Lyrics')} onPress={() => router.push('/lyrics')} />
+          <Chip icon="text.badge.plus" label={tr('Save')} onPress={() => openPlaylistPicker([cur])} />
+          <Chip icon="square.and.arrow.up" label={tr('Share')} onPress={() => m.share(cur)} />
+          <Chip icon={m.dl != null ? 'arrow.down.circle.dotted' : m.downloaded ? 'checkmark.circle.fill' : 'arrow.down.circle'} label={m.dl != null ? `${Math.round(m.dl * 100)}%` : m.downloaded ? tr('Downloaded') : tr('Download')} onPress={m.save} />
+          <Chip icon="text.bubble" label={tr('Comments')} onPress={() => router.push({ pathname: '/comments', params: { id: cur.id } })} />
+          <Chip icon={p.sleepAt ? 'moon.fill' : 'moon'} label={p.sleepAt ? m.sleepLabel : tr('Sleep timer')} onPress={() => router.push('/sleep')} />
         </ScrollView>
       </Animated.View>
 
@@ -221,15 +222,15 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
 
       {/* Transport */}
       <Animated.View style={{ position: 'absolute', top: transportTop, left: 16, right: 16, height: TRANSPORT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', transform: [{ translateY: lerp(transportTop, transportOpen) }] }}>
-        <Tap icon="shuffle" size={26} color={p.shuffle ? WHITE : DIM} label={p.shuffle ? 'Shuffle, on' : 'Shuffle, off'} onPress={toggleShuffle} dot={p.shuffle} />
-        <Tap icon="backward.end.fill" size={36} label="Previous" onPress={previous} />
-        <Pressable onPress={isVideo ? video.toggle : togglePlay} accessibilityRole="button" accessibilityLabel={playing ? 'Pause' : 'Play'} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+        <Tap icon="shuffle" size={26} color={p.shuffle ? WHITE : DIM} label={p.shuffle ? tr('Shuffle, on') : tr('Shuffle, off')} onPress={toggleShuffle} dot={p.shuffle} />
+        <Tap icon="backward.end.fill" size={36} label={tr('Previous')} onPress={previous} />
+        <Pressable onPress={isVideo ? video.toggle : togglePlay} accessibilityRole="button" accessibilityLabel={playing ? tr('Pause') : tr('Play')} style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.94 : 1 }] })}>
           <View style={{ width: 96, height: 96, borderRadius: 48, backgroundColor: WHITE, alignItems: 'center', justifyContent: 'center' }}>
             {(isVideo ? video.state === 'loading' : p.buffering) ? <ActivityIndicator color="#000" /> : <Icon name={playing ? 'pause.fill' : 'play.fill'} size={40} color="#000" />}
           </View>
         </Pressable>
-        <Tap icon="forward.end.fill" size={36} label="Next" onPress={next} />
-        <Tap icon={p.repeat === 'one' ? 'repeat.1' : 'repeat'} size={26} color={p.repeat === 'off' ? DIM : WHITE} label={`Repeat, ${p.repeat}`} onPress={m.cycleRepeat} dot={p.repeat !== 'off'} />
+        <Tap icon="forward.end.fill" size={36} label={tr('Next')} onPress={next} />
+        <Tap icon={p.repeat === 'one' ? 'repeat.1' : 'repeat'} size={26} color={p.repeat === 'off' ? DIM : WHITE} label={tr('Repeat, {repeat}', { repeat: p.repeat })} onPress={m.cycleRepeat} dot={p.repeat !== 'off'} />
       </Animated.View>
 
       {/* Queue */}
@@ -246,9 +247,9 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
         }}>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#1a1414', borderTopLeftRadius: 18, borderTopRightRadius: 18, opacity: fadeIn }]} />
         <View {...ctl.pan.panHandlers}>
-          <Pressable onPress={() => ctl.go(open ? 0 : 1)} accessibilityRole="button" accessibilityLabel={open ? 'Close queue' : 'Open your queue'} style={{ alignItems: 'center', paddingTop: 10, height: open ? 28 : HANDLE }}>
+          <Pressable onPress={() => ctl.go(open ? 0 : 1)} accessibilityRole="button" accessibilityLabel={open ? tr('Close queue') : tr('Open your queue')} style={{ alignItems: 'center', paddingTop: 10, height: open ? 28 : HANDLE }}>
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.35)' }} />
-            <Animated.Text style={{ color: DIM, fontSize: 16, fontWeight: '600', marginTop: 14, opacity: fadeOut }}>Your queue</Animated.Text>
+            <Animated.Text style={{ color: DIM, fontSize: 16, fontWeight: '600', marginTop: 14, opacity: fadeOut }}>{tr('Your queue')}</Animated.Text>
           </Pressable>
         </View>
         <QueuePanel cur={cur} active={open} pan={ctl.pan.panHandlers} bottom={insets.bottom} />
@@ -308,8 +309,8 @@ function Seek({ position, duration, onSeek }: { position: number; duration: numb
         onResponderTerminate={() => setDrag(null)}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="Seek"
-        accessibilityValue={{ text: `${fmtTime(shown)} of ${fmtTime(duration)}` }}
+        accessibilityLabel={tr('Seek')}
+        accessibilityValue={{ text: tr('{n} of {n2}', { n: fmtTime(shown), n2: fmtTime(duration) }) }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => onSeek(Math.max(0, position + (e.nativeEvent.actionName === 'increment' ? 10 : -10)))}>
         <View style={{ height: drag != null ? 5 : 3, borderRadius: 3, backgroundColor: 'rgba(255,255,255,.22)' }}>
@@ -371,16 +372,16 @@ function VideoFrame({ video, cur, width, max }: { video: ReturnType<typeof useSo
       {video.state !== 'ready' ? (
         <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
           <Image source={{ uri: hiRes(cur.thumb) }} style={[StyleSheet.absoluteFill, { opacity: 0.35 }]} contentFit="cover" />
-          {video.state === 'none' ? <Text style={{ color: WHITE, fontWeight: '600' }}>No video for this song</Text> : <ActivityIndicator color={WHITE} />}
+          {video.state === 'none' ? <Text style={{ color: WHITE, fontWeight: '600' }}>{tr('No video for this song')}</Text> : <ActivityIndicator color={WHITE} />}
         </View>
       ) : (
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => setChrome((c) => !c)} accessibilityRole="button" accessibilityLabel={chrome ? 'Hide video controls' : 'Show video controls'}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => setChrome((c) => !c)} accessibilityRole="button" accessibilityLabel={chrome ? tr('Hide video controls') : tr('Show video controls')}>
           {chrome ? (
             <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.35)', alignItems: 'center', justifyContent: 'center' }]}>
-              <Pressable onPress={video.toggle} hitSlop={10} accessibilityRole="button" accessibilityLabel={video.playing ? 'Pause video' : 'Play video'}>
+              <Pressable onPress={video.toggle} hitSlop={10} accessibilityRole="button" accessibilityLabel={video.playing ? tr('Pause video') : tr('Play video')}>
                 <Icon name={video.playing ? 'pause.fill' : 'play.fill'} size={40} color={WHITE} />
               </Pressable>
-              <Pressable onPress={fullscreen} hitSlop={10} accessibilityRole="button" accessibilityLabel="Full screen" style={{ position: 'absolute', right: 10, bottom: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
+              <Pressable onPress={fullscreen} hitSlop={10} accessibilityRole="button" accessibilityLabel={tr('Full screen')} style={{ position: 'absolute', right: 10, bottom: 10, width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
                 <Icon name="arrow.up.left.and.arrow.down.right" size={20} color={WHITE} />
               </Pressable>
             </View>
@@ -473,7 +474,7 @@ function useSongVideo(m: PlayerModel, mode: 'song' | 'video', giveUp: () => void
   useEffect(() => {
     if (!missing) return;
     void Promise.resolve().then(() => {
-      Alert.alert('No video', 'This song has no music video.');
+      Alert.alert(tr('No video'), tr('This song has no music video.'));
       giveUp();
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -534,7 +535,7 @@ function RelatedSheet({ cur, playing, onToggle, onClose }: { cur: Track; playing
     <View style={StyleSheet.absoluteFill}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#140b0b', opacity: y.interpolate({ inputRange: [0, height], outputRange: [1, 0], extrapolate: 'clamp' }) }]}>
         {/* The playing song, compact: tap it to go back to the player. */}
-        <Pressable onPress={ctl.close} accessibilityRole="button" accessibilityLabel={`Back to ${cur.title}`} style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 8, height: 60, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Pressable onPress={ctl.close} accessibilityRole="button" accessibilityLabel={tr('Back to {title}', { title: cur.title })} style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 8, height: 60, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
           <Image source={{ uri: cur.thumb }} style={{ width: 52, height: 52, borderRadius: 4 }} contentFit="cover" />
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={{ color: WHITE, fontSize: 17, fontWeight: '600' }} numberOfLines={1}>{cur.title}</Text>
@@ -545,7 +546,7 @@ function RelatedSheet({ cur, playing, onToggle, onClose }: { cur: Track; playing
               <VideoAirPlayButton tint={WHITE} activeTint="#ff4e6a" style={{ width: 28, height: 28 }} />
             </View>
           ) : null}
-          <Tap icon={playing ? 'pause.fill' : 'play.fill'} size={26} label={playing ? 'Pause' : 'Play'} onPress={onToggle} />
+          <Tap icon={playing ? 'pause.fill' : 'play.fill'} size={26} label={playing ? tr('Pause') : tr('Play')} onPress={onToggle} />
         </Pressable>
       </Animated.View>
       <Animated.View style={{ position: 'absolute', top, left: 0, right: 0, bottom: 0, backgroundColor: '#2a1616', borderTopLeftRadius: 18, borderTopRightRadius: 18, transform: [{ translateY: y }] }}>
@@ -554,8 +555,8 @@ function RelatedSheet({ cur, playing, onToggle, onClose }: { cur: Track; playing
             <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,.35)' }} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', paddingLeft: 24, paddingRight: 12, height: 56 }}>
-            <Text accessibilityRole="header" style={{ color: WHITE, fontSize: 24, fontWeight: '700', flex: 1 }}>Related</Text>
-            <Tap icon="xmark" label="Close" onPress={ctl.close} />
+            <Text accessibilityRole="header" style={{ color: WHITE, fontSize: 24, fontWeight: '700', flex: 1 }}>{tr('Related')}</Text>
+            <Tap icon="xmark" label={tr('Close')} onPress={ctl.close} />
           </View>
           <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: 'rgba(255,255,255,.2)' }} />
         </View>
@@ -563,15 +564,15 @@ function RelatedSheet({ cur, playing, onToggle, onClose }: { cur: Track; playing
           <ActivityIndicator color={WHITE} style={{ marginTop: 40 }} />
         ) : error ? (
           <Pressable onPress={reload} style={{ alignItems: 'center', marginTop: 40, gap: 8 }} accessibilityRole="button">
-            <Text style={{ color: DIM }}>Couldn’t load related music</Text>
-            <Text style={{ color: WHITE, fontWeight: '700' }}>Try again</Text>
+            <Text style={{ color: DIM }}>{tr('Couldn’t load related music')}</Text>
+            <Text style={{ color: WHITE, fontWeight: '700' }}>{tr('Try again')}</Text>
           </Pressable>
         ) : (
           <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 30 }}>
             {shown.length ? (
               shown.map((sh, i) => (isSongShelf(sh) ? <SongPages key={i} shelf={sh} /> : <View key={i} style={{ marginTop: 8 }}><ShelfView shelf={sh} /></View>))
             ) : (
-              <Text style={{ color: DIM, textAlign: 'center', marginTop: 40 }}>Nothing related found.</Text>
+              <Text style={{ color: DIM, textAlign: 'center', marginTop: 40 }}>{tr('Nothing related found.')}</Text>
             )}
           </ScrollView>
         )}
@@ -607,7 +608,7 @@ function SongPages({ shelf }: { shelf: Shelf }) {
                   <Text style={{ color: WHITE, fontSize: 17, fontWeight: '600' }} numberOfLines={2}>{t.title}</Text>
                   <Text style={{ color: DIM, fontSize: 15, marginTop: 2 }} numberOfLines={1}>{artistNames(t.artists)}</Text>
                 </View>
-                <Pressable onPress={() => addToQueue([t], true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Play ${t.title} next`} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
+                <Pressable onPress={() => addToQueue([t], true)} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Play {title} next', { title: t.title })} style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
                   <Icon name="text.line.first.and.arrowtriangle.forward" size={24} color={WHITE} />
                 </Pressable>
               </Pressable>
@@ -640,15 +641,15 @@ function QueuePanel({ cur, active, pan, bottom }: { cur: Track; active: boolean;
     setBusy(true);
     chipQueue(seed, c)
       .then((r) => replaceUpcoming(r.tracks))
-      .catch(() => Alert.alert('Queue', 'Could not load this mix.'))
+      .catch(() => Alert.alert(tr('Queue'), tr('Could not load this mix.')))
       .finally(() => setBusy(false));
   };
 
   return (
     <View style={{ flex: 1 }}>
       <View {...pan} style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24, paddingTop: 6, paddingBottom: 10 }}>
-        <Text style={{ color: WHITE, fontSize: 22, fontWeight: '700', flex: 1 }} numberOfLines={1}>{title || 'Up next'}</Text>
-        <Pressable onPress={() => openPlaylistPicker(list.map((x) => x.track))} hitSlop={8} accessibilityRole="button" accessibilityLabel="Save queue to a playlist">
+        <Text style={{ color: WHITE, fontSize: 22, fontWeight: '700', flex: 1 }} numberOfLines={1}>{title || tr('Up next')}</Text>
+        <Pressable onPress={() => openPlaylistPicker(list.map((x) => x.track))} hitSlop={8} accessibilityRole="button" accessibilityLabel={tr('Save queue to a playlist')}>
           <Icon name="text.badge.plus" size={24} color={WHITE} />
         </Pressable>
       </View>
@@ -736,7 +737,7 @@ function QueueRow({ track, pos, now, first, last, onDrag }: { track: Track; pos:
         {now ? (
           <View style={{ width: 48 }} />
         ) : (
-          <View {...pan.r.panHandlers} accessibilityRole="adjustable" accessibilityLabel={`Reorder ${track.title}`} style={{ width: 48, height: ROW, alignItems: 'center', justifyContent: 'center' }}>
+          <View {...pan.r.panHandlers} accessibilityRole="adjustable" accessibilityLabel={tr('Reorder {title}', { title: track.title })} style={{ width: 48, height: ROW, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="line.3.horizontal" size={24} color={WHITE} />
           </View>
         )}

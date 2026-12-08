@@ -10,4 +10,4 @@ export const HEAD_L = { cx: 26.6, cy: 97.34, rx: 20.78, ry: 17.78, rot: -31.85 }
 export const HEAD_R = { cx: 91.87, cy: 84.86, rx: 22.37, ry: 18.08, rot: -27.52 };
 
 /** react-native-svg is only in builds made after it was added; older builds fall back to plain views. */
-export const hasSvg = !!TurboModuleRegistry.get('RNSVGSvgViewModule');
+export const hasSvg = !!TurboModuleRegistry?.get?.('RNSVGSvgViewModule');

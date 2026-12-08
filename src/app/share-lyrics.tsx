@@ -13,6 +13,7 @@ import { getLyrics } from '@/lib/lyrics';
 import { usePlayer } from '@/lib/player';
 import { artistNames } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 const LOOKS = {
   Artwork: { fg: '#fff', colors: ['rgba(0,0,0,.25)', 'rgba(0,0,0,.6)'] as [string, string] },
   Light: { fg: '#111', colors: ['#f4f1ee', '#e9e4df'] as [string, string] },
@@ -39,8 +40,8 @@ export default function ShareLyrics() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top + 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16 }}>
-        <IconButton name="xmark" label="Close" onPress={() => router.back()} />
-        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>Share lyrics</Text>
+        <IconButton name="xmark" label={tr('Close')} onPress={() => router.back()} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>{tr('Share lyrics')}</Text>
       </View>
       {!cur || loading ? (
         <Loading />
@@ -63,7 +64,7 @@ export default function ShareLyrics() {
             </LinearGradient>
           </View>
 
-          <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>BACKGROUND</Text>
+          <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>{tr('BACKGROUND')}</Text>
           <View style={{ flexDirection: 'row', gap: 12 }}>
             {(Object.keys(LOOKS) as Look[]).map((k) => (
               <Pressable key={k} onPress={() => setLook(k)} accessibilityRole="radio" accessibilityState={{ checked: look === k }} style={{ alignItems: 'center', gap: 6 }}>
@@ -73,13 +74,13 @@ export default function ShareLyrics() {
             ))}
           </View>
 
-          <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>LINES · UP TO 4</Text>
+          <Text style={{ color: C.text2, fontSize: 12, fontWeight: '700', letterSpacing: 0.8 }}>{tr('LINES · UP TO 4')}</Text>
           {lines.map((l, i) => (
             <Pressable key={i} onPress={() => toggle(i)} accessibilityRole="checkbox" accessibilityState={{ checked: pick.includes(i) }}>
               <Text style={{ color: pick.includes(i) ? C.rose : C.text, fontSize: 17, fontWeight: pick.includes(i) ? '800' : '500' }}>{l}</Text>
             </Pressable>
           ))}
-          <Button label="Share" icon="square.and.arrow.up" onPress={share} disabled={!lines.length} />
+          <Button label={tr('Share')} icon="square.and.arrow.up" onPress={share} disabled={!lines.length} />
         </ScrollView>
       )}
     </View>

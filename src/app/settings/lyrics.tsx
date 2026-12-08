@@ -6,9 +6,10 @@ import { C } from '@/constants/theme';
 import { clearLyricsCache } from '@/lib/db';
 import { useSettings, type LyricsSource } from '@/lib/settings';
 
+import { tr } from '@/lib/i18n';
 const NAMES: Record<LyricsSource, [string, string]> = {
-  lrclib: ['LRCLIB', 'line-synced'],
-  youtube: ['YouTube Music', 'plain fallback'],
+  lrclib: ['LRCLIB', tr('line-synced')],
+  youtube: ['YouTube Music', tr('plain fallback')],
 };
 const ALL: LyricsSource[] = ['lrclib', 'youtube'];
 
@@ -28,8 +29,8 @@ export default function LyricsSettings() {
   const toggle = (k: LyricsSource) => set('lyricsSources', s.lyricsSources.includes(k) ? s.lyricsSources.filter((x) => x !== k) : [...s.lyricsSources, k]);
 
   return (
-    <SettingsPage title="Lyrics">
-      <Cap>SOURCES · IN ORDER</Cap>
+    <SettingsPage title={tr('Lyrics')}>
+      <Cap>{tr('SOURCES · IN ORDER')}</Cap>
       <Group>
         {order.map((k, i) => {
           const on = s.lyricsSources.includes(k);
@@ -39,26 +40,26 @@ export default function LyricsSettings() {
               key={k}
               first={i === 0}
               title={`${on ? idx + 1 : '–'}  ${NAMES[k][0]}`}
-              sub={on ? NAMES[k][1] : 'off · tap to enable'}
+              sub={on ? NAMES[k][1] : tr('off · tap to enable')}
               onPress={() => toggle(k)}
               right={
                 on ? (
                   <View style={{ flexDirection: 'row' }}>
-                    <IconButton glass={false} name="chevron.up" size={14} label={`Move ${NAMES[k][0]} up`} onPress={() => move(k, -1)} />
-                    <IconButton glass={false} name="chevron.down" size={14} label={`Move ${NAMES[k][0]} down`} onPress={() => move(k, 1)} />
+                    <IconButton glass={false} name="chevron.up" size={14} label={tr('Move {n} up', { n: NAMES[k][0] })} onPress={() => move(k, -1)} />
+                    <IconButton glass={false} name="chevron.down" size={14} label={tr('Move {n} down', { n: NAMES[k][0] })} onPress={() => move(k, 1)} />
                   </View>
-                ) : <Text style={{ color: C.text3 }}>Off</Text>
+                ) : <Text style={{ color: C.text3 }}>{tr('Off')}</Text>
               }
             />
           );
         })}
       </Group>
 
-      <Group title="Timing">
-        <Row first title="Lyrics offset" sub="Tap to reset" value={`${s.lyricsOffsetMs} ms`} onPress={() => set('lyricsOffsetMs', 0)} />
-        <Row title="Earlier by 250 ms" onPress={() => set('lyricsOffsetMs', s.lyricsOffsetMs - 250)} />
-        <Row title="Later by 250 ms" onPress={() => set('lyricsOffsetMs', s.lyricsOffsetMs + 250)} />
-        <Row danger title="Clear lyrics cache" onPress={() => clearLyricsCache()} />
+      <Group title={tr('Timing')}>
+        <Row first title={tr('Lyrics offset')} sub={tr('Tap to reset')} value={tr('{lyricsOffsetMs} ms', { lyricsOffsetMs: s.lyricsOffsetMs })} onPress={() => set('lyricsOffsetMs', 0)} />
+        <Row title={tr('Earlier by 250 ms')} onPress={() => set('lyricsOffsetMs', s.lyricsOffsetMs - 250)} />
+        <Row title={tr('Later by 250 ms')} onPress={() => set('lyricsOffsetMs', s.lyricsOffsetMs + 250)} />
+        <Row danger title={tr('Clear lyrics cache')} onPress={() => clearLyricsCache()} />
       </Group>
     </SettingsPage>
   );

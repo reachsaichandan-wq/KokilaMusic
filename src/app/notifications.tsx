@@ -11,6 +11,7 @@ import { useLoad } from '@/lib/hooks';
 import type { Item } from '@/lib/types';
 import { artist, newReleases } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 const SEEN = 'notifications.seen';
 
 interface Note { item: Item; from: string; fromThumb?: string; fresh: boolean }
@@ -52,28 +53,28 @@ export default function Notifications() {
   return (
     <DetailScreen>
       <View style={{ paddingHorizontal: 16, marginBottom: 8 }}>
-        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6 }}>Notifications</Text>
+        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6 }}>{tr('Notifications')}</Text>
         <Text style={{ color: C.text2, fontSize: 14, marginTop: 4 }}>
-          {data ? (fresh ? `${fresh} new since your last visit` : 'New releases from artists you saved') : 'Checking your artists…'}
+          {data ? (fresh ? tr('{fresh} new since your last visit', { fresh: fresh }) : tr('New releases from artists you saved')) : tr('Checking your artists…')}
         </Text>
       </View>
-      {loading ? <Loading label="Checking new releases" /> : null}
-      {error && !data ? <Empty icon="wifi.slash" title="Couldn’t check" body="Try again when you’re online." /> : null}
+      {loading ? <Loading label={tr('Checking new releases')} /> : null}
+      {error && !data ? <Empty icon="wifi.slash" title={tr('Couldn’t check')} body={tr('Try again when you’re online.')} /> : null}
       {data && !data.notes.length ? (
         <View>
-          <Empty icon="bell" title="No updates from your artists" body="Save artists to hear about their new albums and singles here." />
-          {data.global.length ? <Text style={{ color: C.text, fontSize: 20, fontWeight: '800', marginHorizontal: 16, marginTop: 8, marginBottom: 6 }}>New on YouTube Music</Text> : null}
+          <Empty icon="bell" title={tr('No updates from your artists')} body={tr('Save artists to hear about their new albums and singles here.')} />
+          {data.global.length ? <Text style={{ color: C.text, fontSize: 20, fontWeight: '800', marginHorizontal: 16, marginTop: 8, marginBottom: 6 }}>{tr('New on YouTube Music')}</Text> : null}
           {data.global.map((i) => <Row key={i.id} item={i} line={i.subtitle ?? ''} />)}
         </View>
       ) : null}
       {data?.notes.map((n) => <Row key={n.item.id + n.from} item={n.item} line={`${n.from} released ${n.item.subtitle ?? 'something new'}`} fresh={n.fresh} />)}
       {data ? (
         <Pressable onPress={() => setTick((t) => t + 1)} style={{ alignSelf: 'center', marginTop: 18, padding: 10 }} accessibilityRole="button">
-          <Text style={{ color: C.roseSoft, fontWeight: '600' }}>Check again</Text>
+          <Text style={{ color: C.roseSoft, fontWeight: '600' }}>{tr('Check again')}</Text>
         </Pressable>
       ) : null}
       <Pressable onPress={() => router.push('/new-releases')} style={{ alignSelf: 'center', padding: 10 }} accessibilityRole="button">
-        <Text style={{ color: C.text2 }}>All new releases</Text>
+        <Text style={{ color: C.text2 }}>{tr('All new releases')}</Text>
       </Pressable>
     </DetailScreen>
   );

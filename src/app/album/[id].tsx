@@ -15,6 +15,7 @@ import { playQueue } from '@/lib/player';
 import { fmtTime, type Page } from '@/lib/types';
 import { album } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 export default function AlbumScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: p, error: err, reload: load } = useLoad<Page>(() => album(id), [id]);
@@ -27,9 +28,9 @@ export default function AlbumScreen() {
   const more = () =>
     p &&
     Alert.alert(p.title, undefined, [
-      { text: 'Download all', onPress: () => downloadAll(p.tracks) },
-      { text: 'Share', onPress: () => Share.share({ message: `${p.title} · ${p.subtitle ?? ''} https://music.youtube.com/browse/${id}` }) },
-      { text: 'Cancel', style: 'cancel' },
+      { text: tr('Download all'), onPress: () => downloadAll(p.tracks) },
+      { text: tr('Share'), onPress: () => Share.share({ message: `${p.title} · ${p.subtitle ?? ''} https://music.youtube.com/browse/${id}` }) },
+      { text: tr('Cancel'), style: 'cancel' },
     ]);
 
   return (
@@ -37,9 +38,9 @@ export default function AlbumScreen() {
       thumb={p?.thumb}
       actions={p ? (
         <>
-          <IconButton glass={false} name={saved ? 'heart.fill' : 'heart'} color={saved ? C.rose : C.text} label={saved ? 'In library' : 'Add to library'} onPress={() => setSaved(toggleSavedSynced({ id, kind: 'album', title: p.title, subtitle: p.subtitle, thumb: p.thumb ?? '' }))} />
-          <IconButton glass={false} name="magnifyingglass" label="Find in album" onPress={() => setQ(q == null ? '' : null)} />
-          <IconButton glass={false} name="ellipsis" label="More: download, share" onPress={more} />
+          <IconButton glass={false} name={saved ? 'heart.fill' : 'heart'} color={saved ? C.rose : C.text} label={saved ? tr('In library') : tr('Add to library')} onPress={() => setSaved(toggleSavedSynced({ id, kind: 'album', title: p.title, subtitle: p.subtitle, thumb: p.thumb ?? '' }))} />
+          <IconButton glass={false} name="magnifyingglass" label={tr('Find in album')} onPress={() => setQ(q == null ? '' : null)} />
+          <IconButton glass={false} name="ellipsis" label={tr('More: download, share')} onPress={more} />
         </>
       ) : null}>
       {err ? <ErrorView error={err} retry={load} /> : !p ? <Loading /> : (
@@ -48,7 +49,7 @@ export default function AlbumScreen() {
           <PosterPlayRow disabled={!p.tracks.length} onPlay={() => playQueue(p.tracks, 0, p.title)} onShuffle={() => playQueue(p.tracks, 0, p.title, { shuffle: true })} onDownload={() => downloadAll(p.tracks)} />
           {q != null ? <TrackFilter value={q} onChange={setQ} /> : null}
           <Description text={p.description} />
-          <Text style={{ color: C.text, fontSize: 14, fontWeight: '700', paddingHorizontal: 16, marginTop: 16 }}>{p.tracks.length} tracks</Text>
+          <Text style={{ color: C.text, fontSize: 14, fontWeight: '700', paddingHorizontal: 16, marginTop: 16 }}>{tr('{length} tracks', { length: p.tracks.length })}</Text>
           <View style={{ marginTop: 6 }}>
             {shown.map((t) => {
               const n = p.tracks.indexOf(t);

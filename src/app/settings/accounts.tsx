@@ -12,6 +12,7 @@ import { holdAnalytics } from '@/lib/analytics';
 import { useSettings } from '@/lib/settings';
 import { syncLibrary, useSync } from '@/lib/sync';
 
+import { tr } from '@/lib/i18n';
 /** Accounts.dc.html: YouTube Music account and connected services (Last.fm). */
 export default function Accounts() {
   useEffect(() => holdAnalytics(), []); // no recordings of account screens
@@ -43,65 +44,65 @@ export default function Accounts() {
   };
 
   return (
-    <SettingsPage title="Accounts">
-      <Cap>YOUTUBE MUSIC</Cap>
+    <SettingsPage title={tr('Accounts')}>
+      <Cap>{tr('YOUTUBE MUSIC')}</Cap>
       <Group>
         {s.signedInName ? (
           <>
-            <Row first lead={<Avatar size={44} ring={false} />} title={s.signedInName} sub="Personalised home, library and likes" />
-            <Row danger icon="rectangle.portrait.and.arrow.right" title="Sign out" onPress={() => Alert.alert('Sign out?', 'Your local library and history stay on this phone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Sign out', style: 'destructive', onPress: () => signOut() }])} />
+            <Row first lead={<Avatar size={44} ring={false} />} title={s.signedInName} sub={tr('Personalised home, library and likes')} />
+            <Row danger icon="rectangle.portrait.and.arrow.right" title={tr('Sign out')} onPress={() => Alert.alert(tr('Sign out?'), tr('Your local library and history stay on this phone.'), [{ text: tr('Cancel'), style: 'cancel' }, { text: tr('Sign out'), style: 'destructive', onPress: () => signOut() }])} />
           </>
         ) : (
           <>
-            <Row first icon="person.crop.circle" title="Sign in to YouTube" sub="Optional. Everything works without an account." onPress={() => router.push('/sign-in')} />
-            <Row icon="desktopcomputer" title="Paste a sign-in from desktop" sub="Copy the cookie header from a signed-in browser" onPress={() => router.push('/sign-in?mode=paste')} />
+            <Row first icon="person.crop.circle" title={tr('Sign in to YouTube')} sub={tr('Optional. Everything works without an account.')} onPress={() => router.push('/sign-in')} />
+            <Row icon="desktopcomputer" title={tr('Paste a sign-in from desktop')} sub={tr('Copy the cookie header from a signed-in browser')} onPress={() => router.push('/sign-in?mode=paste')} />
           </>
         )}
       </Group>
 
       {s.signedInName ? (
         <>
-          <Cap>YOUTUBE SYNC</Cap>
+          <Cap>{tr('YOUTUBE SYNC')}</Cap>
           <Group>
             <Row
               first
               icon="arrow.triangle.2.circlepath"
-              title={sync.running ? `Syncing ${sync.step?.toLowerCase() ?? ''}…` : 'Sync now'}
-              sub={sync.last ? `Last synced ${new Date(sync.last).toLocaleString()}` : 'Not synced yet'}
+              title={sync.running ? tr('Syncing {n}…', { n: sync.step?.toLowerCase() ?? '' }) : tr('Sync now')}
+              sub={sync.last ? tr('Last synced {toLocaleString}', { toLocaleString: new Date(sync.last).toLocaleString() }) : tr('Not synced yet')}
               onPress={sync.running ? undefined : () => syncLibrary()}
             />
             {sync.counts ? (
               <Row
                 icon="music.note.list"
-                title={`${sync.counts.liked} liked songs · ${sync.counts.playlists} playlists`}
-                sub={`${sync.counts.albums} albums · ${sync.counts.artists} artists · ${sync.counts.history} in history`}
+                title={tr('{liked} liked songs · {playlists} playlists', { liked: sync.counts.liked, playlists: sync.counts.playlists })}
+                sub={tr('{albums} albums · {artists} artists · {history} in history', { albums: sync.counts.albums, artists: sync.counts.artists, history: sync.counts.history })}
               />
             ) : null}
-            {sync.error ? <Row danger icon="exclamationmark.triangle" title="Some parts didn’t sync" sub={sync.error} /> : null}
+            {sync.error ? <Row danger icon="exclamationmark.triangle" title={tr('Some parts didn’t sync')} sub={sync.error} /> : null}
           </Group>
-          <Note>Likes, playlists, saved albums and followed artists stay the same here and on YouTube Music. Changes you make on the phone are sent to YouTube right away; changes made elsewhere arrive on the next sync (at start-up, or pull down in Library).</Note>
+          <Note>{tr('Likes, playlists, saved albums and followed artists stay the same here and on YouTube Music. Changes you make on the phone are sent to YouTube right away; changes made elsewhere arrive on the next sync (at start-up, or pull down in Library).')}</Note>
         </>
       ) : null}
 
-      <Cap>LAST.FM SCROBBLING</Cap>
+      <Cap>{tr('LAST.FM SCROBBLING')}</Cap>
       <Group>
         {s.lastfmSession ? (
           <>
-            <Row first icon="checkmark.seal.fill" title={`Connected as ${s.lastfmUser}`} />
-            <SwitchRow title="Scrobbling" sub="After half the song or 4 minutes" value={s.lastfmScrobble} onChange={(v) => set('lastfmScrobble', v)} />
-            <SwitchRow title="Now playing" value={s.lastfmNowPlaying} onChange={(v) => set('lastfmNowPlaying', v)} />
-            <Row danger title="Disconnect" onPress={() => { set('lastfmSession', ''); set('lastfmUser', ''); }} />
+            <Row first icon="checkmark.seal.fill" title={tr('Connected as {lastfmUser}', { lastfmUser: s.lastfmUser })} />
+            <SwitchRow title={tr('Scrobbling')} sub={tr('After half the song or 4 minutes')} value={s.lastfmScrobble} onChange={(v) => set('lastfmScrobble', v)} />
+            <SwitchRow title={tr('Now playing')} value={s.lastfmNowPlaying} onChange={(v) => set('lastfmNowPlaying', v)} />
+            <Row danger title={tr('Disconnect')} onPress={() => { set('lastfmSession', ''); set('lastfmUser', ''); }} />
           </>
         ) : (
           <>
-            <FieldRow first title="API key" value={s.lastfmKey} onChange={(v) => set('lastfmKey', v)} placeholder="From last.fm/api/account/create" />
-            <FieldRow title="Shared secret" value={s.lastfmSecret} onChange={(v) => set('lastfmSecret', v)} secure />
-            <Row title={token ? 'I approved it, finish' : 'Connect Last.fm'} icon="link" onPress={token ? finish : connect} />
+            <FieldRow first title={tr('API key')} value={s.lastfmKey} onChange={(v) => set('lastfmKey', v)} placeholder={tr('From last.fm/api/account/create')} />
+            <FieldRow title={tr('Shared secret')} value={s.lastfmSecret} onChange={(v) => set('lastfmSecret', v)} secure />
+            <Row title={token ? tr('I approved it, finish') : tr('Connect Last.fm')} icon="link" onPress={token ? finish : connect} />
           </>
         )}
         {err ? <Row title={err} danger /> : null}
       </Group>
-      <Note>Last.fm uses your own free API account, so nothing goes through a KokilaMusic server.</Note>
+      <Note>{tr('Last.fm uses your own free API account, so nothing goes through a KokilaMusic server.')}</Note>
     </SettingsPage>
   );
 }

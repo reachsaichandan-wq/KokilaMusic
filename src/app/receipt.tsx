@@ -10,6 +10,7 @@ import { C, Font } from '@/constants/theme';
 import { mostPlayed, stats } from '@/lib/db';
 import { useNow } from '@/lib/hooks';
 
+import { tr } from '@/lib/i18n';
 const MONO = Font.mono;
 
 /** Receipt.dc.html: this month's top songs as a printed receipt. */
@@ -46,23 +47,23 @@ export default function Receipt() {
   return (
     <View style={{ flex: 1, backgroundColor: C.ink, paddingTop: insets.top + 6 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
-        <IconButton name="chevron.left" label="Back" onPress={() => router.back()} />
-        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>Listening receipt</Text>
+        <IconButton name="chevron.left" label={tr('Back')} onPress={() => router.back()} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 20, fontWeight: '800', flex: 1 }}>{tr('Listening receipt')}</Text>
       </View>
       {!items.length ? (
-        <Empty icon="music.note" title="Nothing played this month" body="Your receipt prints itself as you listen." />
+        <Empty icon="music.note" title={tr('Nothing played this month')} body={tr('Your receipt prints itself as you listen.')} />
       ) : (
         <ScrollView contentContainerStyle={{ padding: 24, paddingBottom: insets.bottom + 40 }}>
           {/* The receipt sits on a dark frame so the shared image keeps a margin around the paper. */}
           <View ref={paper} collapsable={false} style={{ backgroundColor: C.ink, padding: 14 }}>
           <View style={{ backgroundColor: '#F4F1EA', borderRadius: 6, paddingHorizontal: 20, paddingVertical: 24, transform: [{ rotate: '-1deg' }] }}>
-            <Text style={{ color: '#111', fontFamily: MONO, fontSize: 22, fontWeight: '800', textAlign: 'center', letterSpacing: 4 }}>KOKILAMUSIC</Text>
-            <Text style={{ color: '#444', fontFamily: MONO, fontSize: 11, textAlign: 'center', marginTop: 6 }}>ORDER #{label}</Text>
+            <Text style={{ color: '#111', fontFamily: MONO, fontSize: 22, fontWeight: '800', textAlign: 'center', letterSpacing: 4 }}>{tr('KOKILAMUSIC')}</Text>
+            <Text style={{ color: '#444', fontFamily: MONO, fontSize: 11, textAlign: 'center', marginTop: 6 }}>{tr('ORDER #{label}', { label: label })}</Text>
             {line}
             <View style={{ flexDirection: 'row' }}>
-              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, width: 36 }}>QTY</Text>
-              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, flex: 1 }}>ITEM</Text>
-              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12 }}>MIN</Text>
+              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, width: 36 }}>{tr('QTY')}</Text>
+              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, flex: 1 }}>{tr('ITEM')}</Text>
+              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12 }}>{tr('MIN')}</Text>
             </View>
             {line}
             {items.map((i) => (
@@ -74,19 +75,19 @@ export default function Receipt() {
             ))}
             {line}
             <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 16, fontWeight: '800' }}>TOTAL</Text>
+              <Text style={{ color: '#111', fontFamily: MONO, fontSize: 16, fontWeight: '800' }}>{tr('TOTAL')}</Text>
               <Text style={{ color: '#111', fontFamily: MONO, fontSize: 16, fontWeight: '800' }}>{total.toLocaleString()}</Text>
             </View>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 }}>
-              <Text style={{ color: '#444', fontFamily: MONO, fontSize: 12 }}>PEAK HOUR</Text>
+              <Text style={{ color: '#444', fontFamily: MONO, fontSize: 12 }}>{tr('PEAK HOUR')}</Text>
               <Text style={{ color: '#444', fontFamily: MONO, fontSize: 12 }}>{peak}</Text>
             </View>
             {line}
-            <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, textAlign: 'center' }}>THANK YOU FOR LISTENING</Text>
+            <Text style={{ color: '#111', fontFamily: MONO, fontSize: 12, textAlign: 'center' }}>{tr('THANK YOU FOR LISTENING')}</Text>
           </View>
           </View>
           <View style={{ marginTop: 24 }}>
-            <Button label={sharing ? 'Preparing image…' : 'Share receipt'} icon="square.and.arrow.up" onPress={share} disabled={sharing} />
+            <Button label={sharing ? tr('Preparing image…') : tr('Share receipt')} icon="square.and.arrow.up" onPress={share} disabled={sharing} />
           </View>
         </ScrollView>
       )}

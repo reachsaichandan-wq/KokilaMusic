@@ -12,6 +12,7 @@ import { votes } from '@/lib/services';
 import { useSettings } from '@/lib/settings';
 import { artistNames, type Track } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 export const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(n));
 
 /** Everything the Now Playing layouts share; each style only lays it out. */
@@ -56,9 +57,9 @@ export function usePlayerModel() {
   const save = () => {
     if (!cur) return;
     if (!downloaded) return void download(cur);
-    Alert.alert('Downloaded', `“${cur.title}” plays offline.`, [
-      { text: 'Keep', style: 'cancel' },
-      { text: 'Remove download', style: 'destructive', onPress: () => removeDownload(cur.id) },
+    Alert.alert(tr('Downloaded'), tr('“{title}” plays offline.', { title: cur.title }), [
+      { text: tr('Keep'), style: 'cancel' },
+      { text: tr('Remove download'), style: 'destructive', onPress: () => removeDownload(cur.id) },
     ]);
   };
 

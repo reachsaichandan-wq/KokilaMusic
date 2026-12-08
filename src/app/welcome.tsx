@@ -13,6 +13,7 @@ import { useLoad } from '@/lib/hooks';
 import { useSettings } from '@/lib/settings';
 import { newReleases } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 // Album-art style tiles for the drifting mosaic (the design's gradient covers).
 const ART: [string, string][] = [
   ['#1E3A8A', '#38BDF8'], ['#7C3AED', '#F472B6'], ['#F97316', '#FDE047'], ['#0F766E', '#5EEAD4'], ['#BE123C', '#FB7185'],
@@ -69,35 +70,35 @@ export default function Welcome() {
               <Image source={require('@/assets/images/icon.png')} style={st.appIcon} />
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(600).delay(80)}>
-              <Text accessibilityRole="header" style={st.h1}>Your music.{'\n'}Without the noise.</Text>
+              <Text accessibilityRole="header" style={st.h1}>{tr('Your music. Without the noise.')}</Text>
             </Animated.View>
             <Animated.View entering={FadeInDown.duration(600).delay(160)}>
-              <Text style={st.lead}>All of YouTube Music with no ads, free and open source.</Text>
+              <Text style={st.lead}>{tr('All of YouTube Music with no ads, free and open source.')}</Text>
             </Animated.View>
-            <Animated.View entering={FadeInDown.duration(600).delay(240)} style={st.feats} accessibilityLabel="Highlights">
+            <Animated.View entering={FadeInDown.duration(600).delay(240)} style={st.feats} accessibilityLabel={tr('Highlights')}>
               {FEATS.map((f) => (
                 <Glass key={f.t} style={st.feat}>
                   <Icon name={f.icon} size={20} />
-                  <Text style={{ color: C.text, fontSize: 13, fontWeight: '700', lineHeight: 16 }}>{f.t}</Text>
+                  <Text style={{ color: C.text, fontSize: 13, fontWeight: '700', lineHeight: 16 }}>{tr(f.t)}</Text>
                 </Glass>
               ))}
             </Animated.View>
 
             <Pressable onPress={() => signIn()} accessibilityRole="button" style={({ pressed }) => [st.primary, pressed && { opacity: 0.85 }]}>
               <Icon name="play.rectangle.fill" size={22} color={C.ink} />
-              <Text style={{ color: C.ink, fontSize: 17, fontWeight: '700' }}>Continue with YouTube</Text>
+              <Text style={{ color: C.ink, fontSize: 17, fontWeight: '700' }}>{tr('Continue with YouTube')}</Text>
             </Pressable>
             <Pressable onPress={skip} accessibilityRole="button" style={{ marginTop: 10 }}>
               <Glass style={st.secondary}>
-                <Text style={{ color: C.text, fontSize: 17, fontWeight: '600' }}>Use without an account</Text>
+                <Text style={{ color: C.text, fontSize: 17, fontWeight: '600' }}>{tr('Use without an account')}</Text>
               </Glass>
             </Pressable>
             <View style={st.foot}>
               <Pressable onPress={() => signIn(true)} accessibilityRole="button" style={st.desktop}>
                 <Icon name="desktopcomputer" size={16} color="rgba(255,255,255,.75)" />
-                <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 13, fontWeight: '600' }}>Sign in from desktop</Text>
+                <Text style={{ color: 'rgba(255,255,255,.75)', fontSize: 13, fontWeight: '600' }}>{tr('Sign in from desktop')}</Text>
               </Pressable>
-              <Text style={{ color: 'rgba(255,255,255,.5)', fontSize: 12 }}>Terms · Privacy</Text>
+              <Text style={{ color: 'rgba(255,255,255,.5)', fontSize: 12 }}>{tr('Terms · Privacy')}</Text>
             </View>
           </View>
         </Floating>

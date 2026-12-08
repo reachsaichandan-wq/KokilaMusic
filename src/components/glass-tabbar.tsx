@@ -13,6 +13,7 @@ import { artistNames } from '@/lib/types';
 import { Text } from './text';
 import { Art, BlurContent, BlurScope, Glass, Icon } from './ui';
 
+import { tr } from '@/lib/i18n';
 /**
  * The design's floating glass tab bar (TabBar.dc.html), used where native
  * Liquid Glass tabs are unavailable (Android): mini player pill on top,
@@ -48,9 +49,9 @@ function Bar() {
       {video ? <View style={{ height: 58 }} /> : cur ? <Mini /> : null}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
         <Glass float style={st.nav}>
-          <TabTrigger name="index" asChild><TabButton icon="house.fill" label="Home" /></TabTrigger>
-          <TabTrigger name="mixes" asChild><TabButton icon="music.note" label="Mixes" /></TabTrigger>
-          <TabTrigger name="library" asChild><TabButton icon="books.vertical.fill" label="Library" /></TabTrigger>
+          <TabTrigger name="index" asChild><TabButton icon="house.fill" label={tr('Home')} /></TabTrigger>
+          <TabTrigger name="mixes" asChild><TabButton icon="music.note" label={tr('Mixes')} /></TabTrigger>
+          <TabTrigger name="library" asChild><TabButton icon="books.vertical.fill" label={tr('Library')} /></TabTrigger>
         </Glass>
         <TabTrigger name="search" asChild><SearchButton /></TabTrigger>
       </View>
@@ -70,7 +71,7 @@ function TabButton({ icon, label, isFocused, ...rest }: TabTriggerSlotProps & { 
 
 function SearchButton({ isFocused, ...rest }: TabTriggerSlotProps) {
   return (
-    <Pressable {...(rest as object)} accessibilityRole="tab" accessibilityLabel="Search" accessibilityState={{ selected: !!isFocused }}>
+    <Pressable {...(rest as object)} accessibilityRole="tab" accessibilityLabel={tr('Search')} accessibilityState={{ selected: !!isFocused }}>
       <Glass float style={st.search}>
         <Icon name="magnifyingglass" size={24} color={isFocused ? C.rose : C.text} />
       </Glass>
@@ -86,17 +87,17 @@ export function Mini() {
   const pos = usePlayer((s) => s.position);
   const dur = usePlayer((s) => s.duration);
   return (
-    <Pressable onPress={() => router.push('/player')} accessibilityRole="button" accessibilityLabel={`Open Now Playing: ${cur.title} by ${artistNames(cur.artists)}`}>
+    <Pressable onPress={() => router.push('/player')} accessibilityRole="button" accessibilityLabel={tr('Open Now Playing: {title} by {artistNames}', { title: cur.title, artistNames: artistNames(cur.artists) })}>
       <Glass float style={st.mini}>
         <Art uri={cur.thumb} size={44} round />
         <View style={{ flex: 1, minWidth: 0, gap: 2 }}>
           <Text numberOfLines={1} style={{ color: C.text, fontSize: 15, fontWeight: '600' }}>{cur.title}</Text>
           <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,.66)', fontSize: 13 }}>{artistNames(cur.artists)}</Text>
         </View>
-        <Pressable onPress={togglePlay} hitSlop={6} style={st.miniBtn} accessibilityLabel={playing ? 'Pause' : 'Play'}>
+        <Pressable onPress={togglePlay} hitSlop={6} style={st.miniBtn} accessibilityLabel={playing ? tr('Pause') : tr('Play')}>
           <Icon name={buffering ? 'hourglass' : playing ? 'pause.fill' : 'play.fill'} size={24} />
         </Pressable>
-        <Pressable onPress={next} hitSlop={6} style={st.miniBtn} accessibilityLabel="Next">
+        <Pressable onPress={next} hitSlop={6} style={st.miniBtn} accessibilityLabel={tr('Next')}>
           <Icon name="forward.fill" size={24} />
         </Pressable>
         {dur > 0 ? <View pointerEvents="none" style={[st.prog, { width: `${Math.min(100, (pos / dur) * 100)}%` }]} /> : null}

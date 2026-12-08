@@ -10,6 +10,7 @@ import { C } from '@/constants/theme';
 import { useLoad } from '@/lib/hooks';
 import { comments, type Comment } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 type More = (() => Promise<{ items: Comment[]; more?: unknown }>) | undefined;
 
 /** Comments.dc.html: YouTube comments for the playing song, Top or Newest. */
@@ -45,8 +46,8 @@ export function CommentsPanel({ id, onClose, inline }: { id: string; onClose: ()
   return (
     <View style={{ flex: 1, backgroundColor: '#121118', paddingTop: inline || insets.top > 30 ? 0 : insets.top }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 20, gap: 8 }}>
-        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 22, fontWeight: '800', flex: 1 }}>Comments</Text>
-        <IconButton name="xmark" label="Close" onPress={onClose} />
+        <Text accessibilityRole="header" style={{ color: C.text, fontSize: 22, fontWeight: '800', flex: 1 }}>{tr('Comments')}</Text>
+        <IconButton name="xmark" label={tr('Close')} onPress={onClose} />
       </View>
       {/* A plain row: a horizontal ScrollView here gets pulled up over the title inside an iOS form sheet. */}
       <View style={{ flexDirection: 'row', gap: 8, paddingHorizontal: 16, paddingBottom: 4 }}>
@@ -64,7 +65,7 @@ export function CommentsPanel({ id, onClose, inline }: { id: string; onClose: ()
           onEndReachedThreshold={0.5}
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 40, gap: 18 }}
-          ListEmptyComponent={<Text style={{ color: C.text2, textAlign: 'center', marginTop: 40 }}>No comments on this song.</Text>}
+          ListEmptyComponent={<Text style={{ color: C.text2, textAlign: 'center', marginTop: 40 }}>{tr('No comments on this song.')}</Text>}
           ListFooterComponent={busy ? <ActivityIndicator color={C.roseSoft} /> : undefined}
           renderItem={({ item: c }) => (
             <View style={{ flexDirection: 'row', gap: 12 }}>
@@ -73,12 +74,12 @@ export function CommentsPanel({ id, onClose, inline }: { id: string; onClose: ()
                 <Text style={{ color: C.text2, fontSize: 13 }}>
                   <Text style={{ color: C.text, fontWeight: '700', fontSize: 13 }}>{c.author}</Text>
                   {c.time ? ` · ${c.time}` : ''}
-                  {c.pinned ? ' · Pinned' : ''}
+                  {c.pinned ? tr(' · Pinned') : ''}
                 </Text>
                 <Text style={{ color: C.text, fontSize: 15, lineHeight: 21 }}>{c.text}</Text>
                 <Text style={{ color: C.text3, fontSize: 12 }}>
                   {c.likes ? `♥ ${c.likes}` : ''}
-                  {c.replies ? `   ${c.replies} replies` : ''}
+                  {c.replies ? tr('   {replies} replies', { replies: c.replies }) : ''}
                 </Text>
               </View>
             </View>

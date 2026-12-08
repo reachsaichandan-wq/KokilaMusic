@@ -8,6 +8,7 @@ import { C } from '@/constants/theme';
 import { clearUpcoming, moveInQueue, removeFromQueue, skipTo, toggleShuffle, upcoming, usePlayer } from '@/lib/player';
 import { artistNames } from '@/lib/types';
 
+import { tr } from '@/lib/i18n';
 export default function Queue() {
   const cursor = usePlayer((s) => s.cursor);
   const title = usePlayer((s) => s.queueTitle);
@@ -19,12 +20,12 @@ export default function Queue() {
     <View style={{ flex: 1, backgroundColor: '#121118' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', padding: 16, paddingTop: 22, gap: 8, backgroundColor: '#121118', zIndex: 2 }}>
         <View style={{ flex: 1 }}>
-          <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>Up next</Text>
-          <Text style={{ color: C.text2, fontSize: 13 }} numberOfLines={1}>{title || 'Queue'} · {Math.max(0, list.length - cursor - 1)} songs</Text>
+          <Text style={{ color: C.text, fontSize: 22, fontWeight: '800' }}>{tr('Up next')}</Text>
+          <Text style={{ color: C.text2, fontSize: 13 }} numberOfLines={1}>{tr('{title} · {count} songs', { title: title || tr('Queue'), count: Math.max(0, list.length - cursor - 1) })}</Text>
         </View>
-        <IconButton name="shuffle" color={shuffle ? C.rose : C.text} label="Shuffle" onPress={toggleShuffle} />
-        <IconButton name="trash" label="Clear upcoming" onPress={clearUpcoming} />
-        <IconButton name="xmark" label="Close" onPress={() => router.back()} />
+        <IconButton name="shuffle" color={shuffle ? C.rose : C.text} label={tr('Shuffle')} onPress={toggleShuffle} />
+        <IconButton name="trash" label={tr('Clear upcoming')} onPress={clearUpcoming} />
+        <IconButton name="xmark" label={tr('Close')} onPress={() => router.back()} />
       </View>
       {/* iOS sheets: the list must be clipped to its own box, or rows draw over the header while the sheet settles. */}
       <View style={{ flex: 1, overflow: 'hidden' }}>
@@ -50,9 +51,9 @@ export default function Queue() {
               {now ? <Icon name="waveform" size={18} color={C.rose} /> : null}
               {!now && !past ? (
                 <>
-                  <Pressable onPress={() => moveInQueue(pos, Math.max(cursor + 1, pos - 1))} hitSlop={6} accessibilityLabel="Move up"><Icon name="chevron.up" size={16} color={C.text2} /></Pressable>
-                  <Pressable onPress={() => moveInQueue(pos, Math.min(list.length - 1, pos + 1))} hitSlop={6} accessibilityLabel="Move down"><Icon name="chevron.down" size={16} color={C.text2} /></Pressable>
-                  <Pressable onPress={() => removeFromQueue(pos)} hitSlop={6} accessibilityLabel="Remove"><Icon name="minus.circle" size={18} color={C.text2} /></Pressable>
+                  <Pressable onPress={() => moveInQueue(pos, Math.max(cursor + 1, pos - 1))} hitSlop={6} accessibilityLabel={tr('Move up')}><Icon name="chevron.up" size={16} color={C.text2} /></Pressable>
+                  <Pressable onPress={() => moveInQueue(pos, Math.min(list.length - 1, pos + 1))} hitSlop={6} accessibilityLabel={tr('Move down')}><Icon name="chevron.down" size={16} color={C.text2} /></Pressable>
+                  <Pressable onPress={() => removeFromQueue(pos)} hitSlop={6} accessibilityLabel={tr('Remove')}><Icon name="minus.circle" size={18} color={C.text2} /></Pressable>
                 </>
               ) : null}
             </Pressable>

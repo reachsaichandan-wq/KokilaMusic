@@ -1,6 +1,7 @@
 import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import type { Item, Track } from './types';
+import { tr } from './i18n';
 
 /**
  * Everything the app remembers lives in this one on-device SQLite file. There is no account,
@@ -358,7 +359,7 @@ export function exportBackup(): string {
 
 export function importBackup(json: string) {
   const parsed = JSON.parse(json);
-  if (parsed?.app !== 'simp-ios') throw new Error('Not a backup from this app');
+  if (parsed?.app !== 'simp-ios') throw new Error(tr('Not a backup from this app'));
   const d = getDb();
   d.withTransactionSync(() => {
     for (const [table, rows] of Object.entries(parsed.data as Record<string, Record<string, unknown>[]>)) {

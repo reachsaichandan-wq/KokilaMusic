@@ -14,6 +14,7 @@ import { playRadio } from '@/lib/player';
 import { artistNames, type Shelf } from '@/lib/types';
 import { explore, home } from '@/lib/yt/client';
 
+import { tr } from '@/lib/i18n';
 const DAY = 86_400_000;
 
 // YouTube's auto-generated mixes (Supermix, My Mix, Discover, artist and mood mixes) are RD… playlists.
@@ -63,32 +64,32 @@ export default function Mixes() {
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 160 }}>
         <LinearGradient colors={['rgba(61,220,151,.22)', 'rgba(6,6,10,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 360 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
-          <Text style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>Mixes</Text>
-          <IconButton name="radio" label="Build a radio" onPress={() => router.push('/radio')} />
+          <Text style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Mixes')}</Text>
+          <IconButton name="radio" label={tr('Build a radio')} onPress={() => router.push('/radio')} />
         </View>
 
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 14 }}>
-          <Shortcut icon="chart.bar.fill" title="Charts" onPress={() => router.push('/charts')} />
-          <Shortcut icon="sparkle" title="New releases" onPress={() => router.push('/new-releases')} />
+          <Shortcut icon="chart.bar.fill" title={tr('Charts')} onPress={() => router.push('/charts')} />
+          <Shortcut icon="sparkle" title={tr('New releases')} onPress={() => router.push('/new-releases')} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 10 }}>
-          <Shortcut icon="square.grid.2x2.fill" title="Moods & genres" onPress={() => router.push('/explore')} />
-          <Shortcut icon="mic.fill" title="Podcasts" onPress={() => router.push('/podcasts')} />
+          <Shortcut icon="square.grid.2x2.fill" title={tr('Moods & genres')} onPress={() => router.push('/explore')} />
+          <Shortcut icon="mic.fill" title={tr('Podcasts')} onPress={() => router.push('/podcasts')} />
         </View>
 
         {seeds.length ? (
           <View>
-            <SectionTitle title="Made for you" />
+            <SectionTitle title={tr('Made for you')} />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
               {seeds.map((t, i) => (
-                <Pressable key={t.id} onPress={() => playRadio(t)} style={{ width: 150 }} accessibilityRole="button" accessibilityLabel={`Mix based on ${t.title}`}>
+                <Pressable key={t.id} onPress={() => playRadio(t)} style={{ width: 150 }} accessibilityRole="button" accessibilityLabel={tr('Mix based on {title}', { title: t.title })}>
                   <View>
                     <Art uri={t.thumb} size={150} radius={16} />
                     <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,.7)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 70, borderRadius: 16, justifyContent: 'flex-end', padding: 10 }}>
-                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>Mix {i + 1}</Text>
+                      <Text style={{ color: '#fff', fontWeight: '800', fontSize: 16 }}>{tr('Mix {n}', { n: i + 1 })}</Text>
                     </LinearGradient>
                   </View>
-                  <Text numberOfLines={2} style={{ color: C.text2, fontSize: 12, marginTop: 6 }}>{t.title} · {artistNames(t.artists)} and more</Text>
+                  <Text numberOfLines={2} style={{ color: C.text2, fontSize: 12, marginTop: 6 }}>{tr('{title} · {artistNames} and more', { title: t.title, artistNames: artistNames(t.artists) })}</Text>
                 </Pressable>
               ))}
             </ScrollView>

@@ -13,8 +13,6 @@
   <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-1.0.0.ipa"><img src="https://img.shields.io/badge/iPhone-IPA-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download IPA"></a>
   <br>
   <sub>Android 7.0 or later (one APK for every device) · iOS 16.4 or later (sideload with AltStore, SideStore or Sideloadly)</sub>
-  <br><br>
-  <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-teaser.mp4"><b>▶ Watch the 60-second teaser</b></a> · <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-demo.mp4">Screen recording</a>
 </div>
 
 ## Features ✨

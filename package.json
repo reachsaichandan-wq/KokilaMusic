@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "main": "expo-router/entry",
   "dependencies": {
+    "@bacons/apple-targets": "^5.0.0",
     "@expo-google-fonts/inter": "^0.4.2",
     "@expo/ui": "~58.1.0",
     "@microsoft/react-native-clarity": "^4.9.2",
@@ -68,5 +69,10 @@
     "lint": "expo lint",
     "postinstall": "patch-package"
   },
-  "private": true
+  "private": true,
+  "overrides": {
+    "@bacons/apple-targets": {
+      "typescript": "$typescript"
+    }
+  }
 }

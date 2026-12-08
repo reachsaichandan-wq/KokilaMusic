@@ -18,6 +18,7 @@ import { loadAccount } from '@/lib/account';
 import { analyticsScreen, startAnalytics } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { initPlayer } from '@/lib/player';
+import { startWatchBridge } from '@/lib/watch';
 import { useSettings } from '@/lib/settings';
 import { EvaluatorHost } from '@/lib/yt/evaluator';
 
@@ -42,6 +43,7 @@ export default function RootLayout() {
       startAnalytics();
       await loadAccount();
       await initPlayer();
+      startWatchBridge();
       setReady(true);
     })();
   }, []);

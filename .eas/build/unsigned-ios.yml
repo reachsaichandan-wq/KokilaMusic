@@ -18,11 +18,13 @@ build:
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
           echo "Workspace $WS scheme $SCHEME"
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+          # No -sdk flag: it would force the embedded watchOS app onto the iOS SDK too.
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/App.xcarchive archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" | tail -n 80
           mkdir -p build/Payload
           cp -R build/App.xcarchive/Products/Applications/*.app build/Payload/
+          echo "Embedded watch app:"; ls -la build/Payload/*.app/Watch || echo "(none)"
           (cd build && zip -qry KokilaMusic-unsigned.ipa Payload)
           ls -la build
     - eas/upload_artifact:

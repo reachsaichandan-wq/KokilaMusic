@@ -82,7 +82,25 @@
       },
       "eas": {
         "projectId": "8fd3ef19-b380-4e4d-a6a3-0a456a862add"
-      }
+      },
+      "changelog": [
+        {
+          "icon": "person.2",
+          "text": "Listen Together button in the player"
+        },
+        {
+          "icon": "ellipsis",
+          "text": "The player's ⋯ menu and Save work again"
+        },
+        {
+          "icon": "sparkles",
+          "text": "New update screen that shows what changed"
+        },
+        {
+          "icon": "checkmark.seal.fill",
+          "text": "Sign-in stays in the app, even with YouTube Music installed"
+        }
+      ]
     },
     "runtimeVersion": {
       "policy": "appVersion"

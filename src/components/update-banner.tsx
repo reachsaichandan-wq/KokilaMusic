@@ -1,37 +1,72 @@
-import { useEffect } from 'react';
-import { Pressable, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import { Text } from '@/components/text';
 import { Glass, Icon } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { applyAppUpdate, dismissAppUpdate, startUpdateChecks, useAppUpdate } from '@/lib/app-updates';
 
-/** "New update available" card at the top of the app, shown once an update has downloaded. */
+/**
+ * "What's new" card in the middle of the screen, shown once an update has downloaded. It lists the
+ * update's changelog (`extra.changelog` in app.json, read from the downloaded update).
+ */
 export function UpdateBanner() {
-  const insets = useSafeAreaInsets();
-  const { phase, message, dismissed } = useAppUpdate();
+  const { phase, message, changes, dismissed } = useAppUpdate();
+  const { width, height } = useWindowDimensions();
+  const show = phase === 'ready' && !dismissed;
+  const [anim] = useState(() => new Animated.Value(0));
+
   useEffect(() => {
     startUpdateChecks();
   }, []);
-  if (phase !== 'ready' || dismissed) return null;
+  useEffect(() => {
+    if (show) Animated.spring(anim, { toValue: 1, useNativeDriver: true, damping: 16, stiffness: 180, mass: 0.8 }).start();
+    else anim.setValue(0);
+  }, [show, anim]);
+
+  if (!show) return null;
+  const list = changes ?? (message ? [{ icon: 'sparkles', text: message }] : [{ icon: 'sparkles', text: 'Fixes and improvements' }]);
+  const cardW = Math.min(width - 40, 380);
+  const scale = anim.interpolate({ inputRange: [0, 1], outputRange: [0.9, 1] });
+
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', top: insets.top + 6, left: 12, right: 12, zIndex: 1000 }}>
-      <Glass style={{ borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: 'rgba(20,14,24,.92)' }}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.rose, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="arrow.down.circle" size={20} color="#fff" />
-        </View>
-        <View style={{ flex: 1, minWidth: 0 }} accessible accessibilityRole="alert" accessibilityLabel={`New update available. ${message ?? ''}`}>
-          <Text style={{ color: C.text, fontSize: 15, fontWeight: '700' }}>New update available</Text>
-          <Text style={{ color: C.text2, fontSize: 13 }} numberOfLines={2}>{message ?? 'Restart to get the latest fixes and features.'}</Text>
-        </View>
-        <Pressable onPress={dismissAppUpdate} hitSlop={8} accessibilityRole="button" accessibilityLabel="Later" style={{ paddingHorizontal: 6, height: 36, justifyContent: 'center' }}>
-          <Text style={{ color: C.text2, fontWeight: '600' }}>Later</Text>
-        </Pressable>
-        <Pressable onPress={applyAppUpdate} accessibilityRole="button" accessibilityLabel="Restart to update" style={({ pressed }) => ({ paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: C.text, opacity: pressed ? 0.8 : 1 })}>
-          <Text style={{ color: C.ink, fontWeight: '800' }}>Restart</Text>
-        </Pressable>
-      </Glass>
+    <View style={[StyleSheet.absoluteFill, { zIndex: 1000, alignItems: 'center', justifyContent: 'center' }]} accessibilityViewIsModal>
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,.6)', opacity: anim }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={dismissAppUpdate} accessibilityLabel="Later" />
+      </Animated.View>
+      <Animated.View style={{ width: cardW, opacity: anim, transform: [{ scale }] }}>
+        <Glass style={{ borderRadius: 30, overflow: 'hidden', backgroundColor: 'rgba(22,14,26,.96)' }}>
+          <LinearGradient colors={['rgba(255,64,112,.35)', 'rgba(255,64,112,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 160 }} />
+          <View style={{ alignItems: 'center', paddingTop: 26, paddingHorizontal: 22 }}>
+            <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: C.rose, alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 24px rgba(255,64,112,.45)' }}>
+              <Icon name="sparkles" size={30} color="#fff" />
+            </View>
+            <Text style={{ color: C.text, fontSize: 24, fontWeight: '800', marginTop: 14, letterSpacing: -0.3 }} accessibilityRole="header">What&apos;s new</Text>
+            <Text style={{ color: C.text2, fontSize: 14, marginTop: 4, textAlign: 'center' }}>A new version of KokilaMusic is ready</Text>
+          </View>
+
+          <ScrollView style={{ maxHeight: height * 0.4, marginTop: 18 }} contentContainerStyle={{ paddingHorizontal: 22, gap: 12 }} bounces={false}>
+            {list.map((c, i) => (
+              <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+                <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: 'rgba(255,255,255,.08)', alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={c.icon ?? 'checkmark'} size={19} color={C.rose} />
+                </View>
+                <Text style={{ flex: 1, color: C.text, fontSize: 15, lineHeight: 20 }}>{c.text}</Text>
+              </View>
+            ))}
+          </ScrollView>
+
+          <View style={{ padding: 22, paddingTop: 22, gap: 6 }}>
+            <Pressable onPress={applyAppUpdate} accessibilityRole="button" accessibilityLabel="Restart now to update" style={({ pressed }) => ({ height: 52, borderRadius: 26, backgroundColor: C.text, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.85 : 1 })}>
+              <Text style={{ color: C.ink, fontSize: 17, fontWeight: '800' }}>Restart now</Text>
+            </Pressable>
+            <Pressable onPress={dismissAppUpdate} accessibilityRole="button" accessibilityLabel="Later" style={({ pressed }) => ({ height: 44, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}>
+              <Text style={{ color: C.text2, fontSize: 15, fontWeight: '600' }}>Later — it installs next time you open the app</Text>
+            </Pressable>
+          </View>
+        </Glass>
+      </Animated.View>
     </View>
   );
 }

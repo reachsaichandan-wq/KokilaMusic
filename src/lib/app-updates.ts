@@ -14,12 +14,17 @@ type UpdatesApi = typeof import('expo-updates');
 const Updates: UpdatesApi | undefined = requireOptionalNativeModule('ExpoUpdates') ? (require('expo-updates') as UpdatesApi) : undefined;
 const enabled = !!Updates?.isEnabled && !__DEV__;
 
+/** One line of a changelog; `icon` is an SF Symbol name from icon-map. */
+export type Change = { icon?: string; text: string };
+
 export type UpdatePhase = 'idle' | 'checking' | 'downloading' | 'ready' | 'none' | 'error' | 'unavailable';
 
 interface UpdateState {
   phase: UpdatePhase;
   /** The release note given with `eas update --message`. */
   message?: string;
+  /** What changed in the downloaded update: `extra.changelog` in its app.json. */
+  changes?: Change[];
   error?: string;
   dismissed: boolean;
   checkedAt?: number;
@@ -44,13 +49,13 @@ export async function checkForAppUpdate(manual = false): Promise<UpdatePhase> {
       set({ phase: 'none' });
       return 'none';
     }
-    set({ phase: 'downloading', message: noteOf(check.manifest) });
+    set({ phase: 'downloading', message: noteOf(check.manifest), changes: changesOf(check.manifest) });
     const got = await Updates!.fetchUpdateAsync();
     if (!got.isNew) {
       set({ phase: 'none' });
       return 'none';
     }
-    set({ phase: 'ready', message: noteOf(got.manifest) ?? get().message, dismissed: false });
+    set({ phase: 'ready', message: noteOf(got.manifest) ?? get().message, changes: changesOf(got.manifest) ?? get().changes, dismissed: false });
     return 'ready';
   } catch (e) {
     set({ phase: 'error', error: e instanceof Error ? e.message : String(e) });
@@ -73,6 +78,17 @@ function noteOf(manifest: unknown): string | undefined {
   const m = manifest as { metadata?: { message?: string }; extra?: { eas?: { message?: string } } } | undefined;
   const note = m?.metadata?.message ?? m?.extra?.eas?.message;
   return typeof note === 'string' && note.trim() ? note.trim() : undefined;
+}
+
+function changesOf(manifest: unknown): Change[] | undefined {
+  const m = manifest as { extra?: { expoClient?: { extra?: { changelog?: unknown } } } } | undefined;
+  const list = m?.extra?.expoClient?.extra?.changelog;
+  if (!Array.isArray(list)) return undefined;
+  const out = list
+    .map((c): Change | null => (typeof c === 'string' ? { text: c } : c && typeof c.text === 'string' ? { icon: typeof c.icon === 'string' ? c.icon : undefined, text: c.text } : null))
+    .filter((c): c is Change => !!c && !!c.text.trim())
+    .slice(0, 8);
+  return out.length ? out : undefined;
 }
 
 let started = false;

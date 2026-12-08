@@ -8,11 +8,14 @@
   <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases"><img src="https://img.shields.io/github/downloads/reachsaichandan-wq/KokilaMusic/total?color=B0103A" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/reachsaichandan-wq/KokilaMusic?color=555" alt="License"></a>
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20iOS-555" alt="Android and iOS">
+  <a href="https://reachsaichandan-wq.github.io/KokilaMusic/"><img src="https://img.shields.io/badge/website-online-B0103A" alt="Website"></a>
   <h4>Download</h4>
   <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-1.0.0.apk"><img src="https://img.shields.io/badge/Android-APK-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Download APK"></a>
   <a href="https://github.com/reachsaichandan-wq/KokilaMusic/releases/latest/download/KokilaMusic-1.0.0.ipa"><img src="https://img.shields.io/badge/iPhone-IPA-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Download IPA"></a>
   <br>
   <sub>Android 7.0 or later (one APK for every device) · iOS 16.4 or later (sideload with AltStore, SideStore or Sideloadly)</sub>
+  <br><br>
+  <a href="https://reachsaichandan-wq.github.io/KokilaMusic/"><b>Website</b></a> · <a href="https://reachsaichandan-wq.github.io/KokilaMusic/install-iphone.html"><b>iPhone install guide (video)</b></a>
 </div>
 
 ## Features ✨
@@ -76,6 +79,7 @@
 
 **iPhone:** download the IPA, then install it with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io) using your own Apple ID.
 After installing, trust your Apple ID in *Settings → General → VPN & Device Management* and turn on *Developer Mode* in *Settings → Privacy & Security*.
+New to sideloading? Follow the [step-by-step iPhone guide with video](https://reachsaichandan-wq.github.io/KokilaMusic/install-iphone.html).
 With a free Apple ID the app has to be refreshed every 7 days.
 
 ## Data

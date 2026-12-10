@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
@@ -12,6 +11,7 @@ import type { Item } from '@/lib/types';
 import { artist, newReleases } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 const SEEN = 'notifications.seen';
 
 interface Note { item: Item; from: string; fromThumb?: string; fresh: boolean }
@@ -73,7 +73,7 @@ export default function Notifications() {
           <Text style={{ color: C.roseSoft, fontWeight: '600' }}>{tr('Check again')}</Text>
         </Pressable>
       ) : null}
-      <Pressable onPress={() => router.push('/new-releases')} style={{ alignSelf: 'center', padding: 10 }} accessibilityRole="button">
+      <Pressable onPress={() => openPage('/new-releases')} style={{ alignSelf: 'center', padding: 10 }} accessibilityRole="button">
         <Text style={{ color: C.text2 }}>{tr('All new releases')}</Text>
       </Pressable>
     </DetailScreen>

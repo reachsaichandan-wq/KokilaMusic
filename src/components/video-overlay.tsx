@@ -22,6 +22,7 @@ import { canHostHls } from '@/lib/hls-host';
 import { rateVideo, resolveStream, videoInfo, watchPage, ytSubscribe, type RelatedVideo } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 const BG = '#0f0f0f';
 const MINI_H = 58;
 /**
@@ -464,7 +465,7 @@ function Watch() {
                   const cid = page?.channel.id;
                   if (!cid) return;
                   ctl.go(1);
-                  router.push({ pathname: '/artist/[id]', params: { id: cid } });
+                  openPage({ pathname: '/artist/[id]', params: { id: cid } });
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={tr('Channel {channel}', { channel: channel })}

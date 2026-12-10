@@ -14,6 +14,7 @@ import { currentLanguage, LANGUAGES, tr } from '@/lib/i18n';
 import { cacheSize, clearCache, downloadsSize, fmtBytes } from '@/lib/downloads';
 import { useSettings, type Settings } from '@/lib/settings';
 import { configureClient } from '@/lib/yt/client';
+import { openPage } from '@/lib/tab-chrome';
 
 const REGIONS: [string, string][] = [['US', tr('United States')], ['IN', tr('India')], ['GB', tr('United Kingdom')], ['CA', tr('Canada')], ['AU', tr('Australia')], ['DE', tr('Germany')], ['FR', tr('France')], ['JP', tr('Japan')], ['KR', tr('South Korea')], ['BR', tr('Brazil')], ['MX', tr('Mexico')], ['ID', tr('Indonesia')], ['VN', tr('Vietnam')]];
 
@@ -64,12 +65,12 @@ export default function SettingsScreen() {
         <Row title={tr('Language')} sub={tr('App and content language')} value={LANGUAGES.find((l) => l.code === currentLanguage())?.name} onPress={go('/settings/language' as Href)} />
         <Row title={tr('Content country')} sub={tr('Charts and recommendations')} value={REGIONS.find((r) => r[0] === s.location)?.[1] ?? s.location} onPress={() => choose(tr('Content country'), REGIONS, (v) => setContent('location', v))} />
         <Row title={tr('Playback & quality')} sub={tr('Streaming quality, speed, SponsorBlock')} value={s.quality === 'high' ? tr('High') : tr('Data saver')} onPress={go('/settings/playback')} />
-        <Row title={tr('Downloads')} sub={tr('Songs saved for offline')} value={fmtBytes(downloadsSize())} onPress={go('/downloads')} />
+        <Row title={tr('Downloads')} sub={tr('Songs saved for offline')} value={fmtBytes(downloadsSize())} onPress={() => openPage('/downloads', 'library')} />
       </Group>
 
       <Group title={tr('Listening history')}>
         <SwitchRow first title={tr('Local listening tracking')} sub={tr('Powers Replay Mix, Wrapped and stats. Stays on this device')} value={s.localTracking} onChange={(v) => set('localTracking', v)} />
-        <Row title={tr('History')} sub={tr('Everything you have played and searched')} onPress={go('/history')} />
+        <Row title={tr('History')} sub={tr('Everything you have played and searched')} onPress={() => openPage('/history', 'library')} />
         <Row title={tr('Insights')} sub={tr('Minutes, top artists, listening clock')} onPress={go('/wrapped')} />
       </Group>
 

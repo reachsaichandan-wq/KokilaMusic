@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Share } from 'react-native';
 
@@ -13,6 +12,7 @@ import { useSettings } from '@/lib/settings';
 import { artistNames, type Track } from '@/lib/types';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 export const compact = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(n));
 
 /** Everything the Now Playing layouts share; each style only lays it out. */
@@ -48,8 +48,7 @@ export function usePlayerModel() {
   const openArtist = (t: Track) => {
     const a = t.artists.find((x) => x.id);
     if (!a?.id) return;
-    if (router.canGoBack()) router.back();
-    router.push({ pathname: '/artist/[id]', params: { id: a.id } });
+    openPage({ pathname: '/artist/[id]', params: { id: a.id } });
   };
   const share = (t: Track) => Share.share({ message: `${t.title} – ${artistNames(t.artists)} https://music.youtube.com/watch?v=${t.id}` });
   const cycleRepeat = () => setRepeat(p.repeat === 'off' ? 'all' : p.repeat === 'all' ? 'one' : 'off');

@@ -9,6 +9,7 @@ import { getSong } from '@/lib/db';
 import { createPlaylistSynced } from '@/lib/sync';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 /** Sheet: name a new local playlist. `songId` adds that song to it. */
 export default function NewPlaylist() {
   const { songId } = useLocalSearchParams<{ songId?: string }>();
@@ -18,8 +19,9 @@ export default function NewPlaylist() {
   const save = () => {
     const song = songId ? getSong(songId) : null;
     const id = createPlaylistSynced(name.trim(), desc.trim() || undefined, song ? [song] : []);
-    router.back();
-    if (!song) router.push({ pathname: '/playlist/[id]', params: { id } });
+    // openPage closes this sheet itself before opening the new playlist in the current tab.
+    if (song) router.back();
+    else openPage({ pathname: '/playlist/[id]', params: { id } });
   };
 
   return (

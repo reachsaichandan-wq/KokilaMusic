@@ -16,7 +16,7 @@ import { playQueue } from '@/lib/player';
 import { likeSong, syncLibrary, useSync, ytHistoryCache } from '@/lib/sync';
 import { useSettings } from '@/lib/settings';
 import type { Track } from '@/lib/types';
-import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
+import { onTabScroll, useScrollToTopOnRetap, openPage } from '@/lib/tab-chrome';
 
 import { tr } from '@/lib/i18n';
 const ago = (t: number) => {
@@ -59,7 +59,7 @@ export default function Library() {
         <ArtBackdrop />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
           <Text accessibilityRole="header" style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Library')}</Text>
-          <IconButton name="clock" label={tr('History')} onPress={() => router.push('/history')} />
+          <IconButton name="clock" label={tr('History')} onPress={() => openPage('/history')} />
           <IconButton name="chart.bar.xaxis" label={tr('Your stats')} onPress={() => router.push('/wrapped')} />
           <IconButton name="plus" label={tr('New playlist')} onPress={() => router.push('/new-playlist')} />
           <IconButton name="gearshape" label={tr('Settings')} onPress={() => router.push('/settings')} />
@@ -74,11 +74,11 @@ export default function Library() {
           </Pressable>
         ) : null}
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 16 }}>
-          <Tile icon="heart.fill" color="#FF5C7A" title={tr('Liked')} sub={tr('{length} songs', { length: likedSongs().length })} onPress={() => router.push({ pathname: '/collection/[kind]', params: { kind: 'liked' } })} />
-          <Tile icon="arrow.down.circle.fill" color="#3DDC97" title={tr('Downloads')} sub={tr('{length} songs', { length: downloadedSongs().length })} onPress={() => router.push('/downloads')} />
+          <Tile icon="heart.fill" color="#FF5C7A" title={tr('Liked')} sub={tr('{length} songs', { length: likedSongs().length })} onPress={() => openPage({ pathname: '/collection/[kind]', params: { kind: 'liked' } })} />
+          <Tile icon="arrow.down.circle.fill" color="#3DDC97" title={tr('Downloads')} sub={tr('{length} songs', { length: downloadedSongs().length })} onPress={() => openPage('/downloads')} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 10 }}>
-          <Tile icon="flame.fill" color="#FFB347" title={tr('Most played')} sub={tr('Last 30 days')} onPress={() => router.push({ pathname: '/collection/[kind]', params: { kind: 'top' } })} />
+          <Tile icon="flame.fill" color="#FFB347" title={tr('Most played')} sub={tr('Last 30 days')} onPress={() => openPage({ pathname: '/collection/[kind]', params: { kind: 'top' } })} />
           <Tile icon="person.2.fill" color="#7C5CFF" title={tr('Listen Together')} sub={tr('Rooms')} onPress={() => router.push('/together')} />
         </View>
 
@@ -123,7 +123,7 @@ function Playlists() {
   return (
     <View>
       {local.map((p: LocalPlaylist) => (
-        <ListRow key={p.id} thumb={p.thumb} title={p.name} sub={tr('{n} · {count} songs', { n: p.ytId ? 'YouTube Music' : tr('On this phone'), count: p.count })} onPress={() => router.push({ pathname: '/playlist/[id]', params: { id: p.id } })} />
+        <ListRow key={p.id} thumb={p.thumb} title={p.name} sub={tr('{n} · {count} songs', { n: p.ytId ? 'YouTube Music' : tr('On this phone'), count: p.count })} onPress={() => openPage({ pathname: '/playlist/[id]', params: { id: p.id } })} />
       ))}
       {saved.map((i) => <ListRow key={i.id} thumb={i.thumb} title={i.title} sub={i.subtitle ?? tr('Playlist')} onPress={() => openItem(i)} />)}
     </View>

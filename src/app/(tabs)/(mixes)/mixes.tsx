@@ -14,7 +14,7 @@ import { useLoad, useNow } from '@/lib/hooks';
 import { playRadio } from '@/lib/player';
 import { artistNames, type Shelf } from '@/lib/types';
 import { explore, home } from '@/lib/yt/client';
-import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
+import { onTabScroll, useScrollToTopOnRetap, openPage } from '@/lib/tab-chrome';
 
 import { tr } from '@/lib/i18n';
 const DAY = 86_400_000;
@@ -78,12 +78,12 @@ export default function Mixes() {
         </View>
 
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 14 }}>
-          <Shortcut icon="chart.bar.fill" title={tr('Charts')} onPress={() => router.push('/charts')} />
-          <Shortcut icon="sparkle" title={tr('New releases')} onPress={() => router.push('/new-releases')} />
+          <Shortcut icon="chart.bar.fill" title={tr('Charts')} onPress={() => openPage('/charts')} />
+          <Shortcut icon="sparkle" title={tr('New releases')} onPress={() => openPage('/new-releases')} />
         </View>
         <View style={{ flexDirection: 'row', gap: 10, paddingHorizontal: 16, marginTop: 10 }}>
-          <Shortcut icon="square.grid.2x2.fill" title={tr('Moods & genres')} onPress={() => router.push('/explore')} />
-          <Shortcut icon="mic.fill" title={tr('Podcasts')} onPress={() => router.push('/podcasts')} />
+          <Shortcut icon="square.grid.2x2.fill" title={tr('Moods & genres')} onPress={() => openPage('/explore')} />
+          <Shortcut icon="mic.fill" title={tr('Podcasts')} onPress={() => openPage('/podcasts')} />
         </View>
 
         {seeds.length ? (
@@ -107,7 +107,7 @@ export default function Mixes() {
 
         {err && !shelves ? <ErrorView error={err} retry={load} /> : null}
         {!shelves && !err ? <Loading /> : null}
-        {shelves?.map((sh, i) => <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => router.push({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />)}
+        {shelves?.map((sh, i) => <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => openPage({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />)}
       </Animated.ScrollView>
       <CollapsingTitle title={tr('Mixes')} scrollY={scrollY} />
     </View>

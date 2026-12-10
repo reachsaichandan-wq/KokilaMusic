@@ -21,6 +21,7 @@ import { initPlayer } from '@/lib/player';
 import { startWatchBridge } from '@/lib/watch';
 import { syncDirection } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
+import { useTrackSegments } from '@/lib/tab-chrome';
 import { EvaluatorHost } from '@/lib/yt/evaluator';
 
 installLogCapture();
@@ -35,6 +36,7 @@ export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold, Inter_900Black });
   const show = ready && (fontsLoaded || !!fontError);
   const path = usePathname();
+  useTrackSegments();
   useEffect(() => {
     if (ready) analyticsScreen(path || '/');
   }, [ready, path]);
@@ -63,11 +65,6 @@ export default function RootLayout() {
                 sideways-scrolling rows keep the edge swipe, so the two gestures don't compete. */}
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ink }, fullScreenGestureEnabled: true }}>
               <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="album/[id]" options={edgeSwipeOnly} />
-              <Stack.Screen name="artist/[id]" options={edgeSwipeOnly} />
-              <Stack.Screen name="discography" options={edgeSwipeOnly} />
-              <Stack.Screen name="charts" options={edgeSwipeOnly} />
-              <Stack.Screen name="explore" options={edgeSwipeOnly} />
               <Stack.Screen name="settings/app-log" options={edgeSwipeOnly} />
               <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
               <Stack.Screen name="player" options={{ ...edgeSwipeOnly, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Pressable, ScrollView, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from '@/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -13,14 +13,22 @@ import { PosterFade } from './player-poster';
 import { Art, BlurContent, BlurScope, Floating, Glass, Icon, IconButton } from './ui';
 
 import { tr } from '@/lib/i18n';
+import { InTabContext } from '@/lib/tab-chrome';
+
+/** Room under the last row: the mini player, plus the tab bar inside a tab. */
+function useBottomRoom() {
+  const insets = useSafeAreaInsets();
+  return (useContext(InTabContext) ? 170 : 150) + insets.bottom;
+}
 /** Shared frame for pushed pages: blurred art backdrop, back button, floating mini player. */
 export function DetailScreen({ children, thumb, right }: { children: ReactNode; thumb?: string; right?: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const bottomRoom = useBottomRoom();
   return (
     <BlurScope>
     <View style={{ flex: 1, backgroundColor: C.ink }}>
       <BlurContent>
-      <ScrollView contentContainerStyle={{ paddingBottom: 150 + insets.bottom }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomRoom }}>
         {thumb ? (
           <View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 520 }}>
             <Image source={{ uri: thumb }} blurRadius={50} style={{ width: '100%', height: '100%', opacity: 0.6 }} contentFit="cover" />
@@ -69,6 +77,7 @@ export function Description({ text }: { text?: string }) {
  */
 export function PosterDetail({ thumb, hero: heroProp, overlap = 0, actions, children }: { thumb?: string; hero?: number; overlap?: number; actions?: ReactNode; children: ReactNode }) {
   const insets = useSafeAreaInsets();
+  const bottomRoom = useBottomRoom();
   const { width, height } = useWindowDimensions();
   const hero = heroProp ?? width;
   const bgH = hero + height * 0.7;
@@ -78,7 +87,7 @@ export function PosterDetail({ thumb, hero: heroProp, overlap = 0, actions, chil
     <BlurScope>
     <View style={{ flex: 1, backgroundColor: C.ink }}>
       <BlurContent>
-      <ScrollView contentContainerStyle={{ paddingBottom: 150 + insets.bottom }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: bottomRoom }}>
         {thumb ? (
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width, height: bgH, overflow: 'hidden' }}>
             <Image source={{ uri: thumb }} blurRadius={45} cachePolicy="memory-disk" style={{ position: 'absolute', left: 0, top: 0, width, height: bgH }} contentFit="cover" />

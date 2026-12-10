@@ -1,7 +1,6 @@
 import { BlurTargetView, BlurView } from 'expo-blur';
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { createContext, useContext, useRef, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Switch, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
@@ -13,6 +12,7 @@ import { MATERIAL } from './icon-map';
 import { artistNames, fmtTime, type Item, type Track } from '@/lib/types';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 // ── primitives ────────────────────────────────────────────────────────────
 
 export function Icon({ name, size = 22, color = C.text, style }: { name: string; size?: number; color?: string; style?: StyleProp<ViewStyle> }) {
@@ -224,11 +224,11 @@ export const subtitleOf = (i: Item) => i.subtitle || artistNames(i.artists) || i
 
 export function openItem(i: Item) {
   switch (i.kind) {
-    case 'album': return router.push({ pathname: '/album/[id]', params: { id: i.id } });
-    case 'artist': return router.push({ pathname: '/artist/[id]', params: { id: i.id } });
-    case 'podcast': return i.id.startsWith('MPSP') ? router.push({ pathname: '/podcast/[id]', params: { id: i.id } }) : router.push({ pathname: '/playlist/[id]', params: { id: i.id } });
-    case 'playlist': return i.id.startsWith('MPSP') ? router.push({ pathname: '/podcast/[id]', params: { id: i.id } }) : router.push({ pathname: '/playlist/[id]', params: { id: i.id } });
-    case 'mood': return router.push({ pathname: '/mood', params: { id: i.id, params: i.params ?? '', title: i.title } });
+    case 'album': return openPage({ pathname: '/album/[id]', params: { id: i.id } });
+    case 'artist': return openPage({ pathname: '/artist/[id]', params: { id: i.id } });
+    case 'podcast': return i.id.startsWith('MPSP') ? openPage({ pathname: '/podcast/[id]', params: { id: i.id } }) : openPage({ pathname: '/playlist/[id]', params: { id: i.id } });
+    case 'playlist': return i.id.startsWith('MPSP') ? openPage({ pathname: '/podcast/[id]', params: { id: i.id } }) : openPage({ pathname: '/playlist/[id]', params: { id: i.id } });
+    case 'mood': return openPage({ pathname: '/mood', params: { id: i.id, params: i.params ?? '', title: i.title } });
     default: return undefined;
   }
 }

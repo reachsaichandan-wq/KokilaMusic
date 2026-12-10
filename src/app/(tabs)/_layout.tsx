@@ -40,20 +40,20 @@ function IosTabs() {
           <Accessory />
         </NativeTabs.BottomAccessory>
       ) : null}
-      <NativeTabs.Trigger name="index">
+      <NativeTabs.Trigger name="(home)">
         <NativeTabs.Trigger.Label>{tr('Home')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'house', selected: 'house.fill' }} md="home" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="mixes">
+      <NativeTabs.Trigger name="(mixes)">
         <NativeTabs.Trigger.Label>{tr('Mixes')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'music.note', selected: 'music.note' }} md="queue_music" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="library">
+      <NativeTabs.Trigger name="(library)">
         <NativeTabs.Trigger.Label>{tr('Library')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: 'books.vertical', selected: 'books.vertical.fill' }} md="library_music" />
         {unseen > 0 ? <NativeTabs.Trigger.Badge>{String(unseen)}</NativeTabs.Trigger.Badge> : null}
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="search" role="search">
+      <NativeTabs.Trigger name="(search)" role="search">
         <NativeTabs.Trigger.Label>{tr('Search')}</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="magnifyingglass" md="search" />
       </NativeTabs.Trigger>

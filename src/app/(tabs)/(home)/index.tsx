@@ -15,7 +15,7 @@ import { artistNames } from '@/lib/types';
 import { useLoad } from '@/lib/hooks';
 import { playQueue, usePlayer } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
-import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
+import { onTabScroll, useScrollToTopOnRetap, openPage } from '@/lib/tab-chrome';
 import { home, quickPicks, type HomeData } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
@@ -120,13 +120,13 @@ export default function Home() {
         {error && !data ? <OfflineHome retry={reload} /> : null}
         {loading ? <Loading label={tr('Loading your home')} /> : null}
         {rest.map((sh, i) => (
-          <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => router.push({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />
+          <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => openPage({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />
         ))}
         {data && !data.shelves.length ? <Empty title={tr('Nothing here yet')} body={tr('Play a few songs or sign in to get recommendations.')} /> : null}
         {loadingMore ? <Loading /> : null}
         {data && !data.next ? (
           <View style={{ padding: 24, alignItems: 'center' }}>
-            <Button kind="glass" label={tr('Moods & genres, charts, new releases')} icon="sparkles" onPress={() => router.push('/explore')} />
+            <Button kind="glass" label={tr('Moods & genres, charts, new releases')} icon="sparkles" onPress={() => openPage('/explore')} />
           </View>
         ) : null}
       </Animated.ScrollView>
@@ -146,7 +146,7 @@ export default function Home() {
               <Text style={{ color: C.text, fontSize: 22, fontWeight: '800', letterSpacing: -0.5 }} numberOfLines={1}>{name || tr('Listener')}</Text>
             </View>
           </Pressable>
-          <IconButton name="bell" label={tr('Notifications')} onPress={() => router.push('/notifications')} />
+          <IconButton name="bell" label={tr('Notifications')} onPress={() => openPage('/notifications')} />
           <IconButton name="plus" label={tr('Create')} onPress={() => router.push('/create')} />
         </View>
         {chips.length ? (
@@ -173,7 +173,7 @@ function OfflineHome({ retry }: { retry: () => void }) {
         <Text style={{ color: C.text2, fontSize: 15, lineHeight: 21 }}>{tr('Check your internet connection and try again, or listen to your downloaded music.')}</Text>
         <View style={{ flexDirection: 'row', gap: 10, marginTop: 6 }}>
           <Button label={tries ? tr('Try again ({tries})', { tries: tries }) : tr('Try again')} onPress={() => { setTries((t) => t + 1); retry(); }} />
-          <Button kind="glass" label={tr('Go to downloads')} onPress={() => router.push('/downloads')} />
+          <Button kind="glass" label={tr('Go to downloads')} onPress={() => openPage('/downloads')} />
         </View>
       </Glass>
       {songs.length ? (

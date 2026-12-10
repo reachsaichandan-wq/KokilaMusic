@@ -1,4 +1,4 @@
-import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { itemToTrack, type Item, type Shelf } from '@/lib/types';
 import { moodsAndGenres, search, suggestions, type SearchFilter } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 const FILTERS: { label: string; f: SearchFilter }[] = [
   { label: tr('All'), f: 'all' },
   { label: tr('Songs'), f: 'song' },
@@ -153,7 +154,7 @@ export default function SearchScreen() {
                 ))}
               </View>
             ) : null}
-            <Pressable onPress={() => router.push('/charts')} style={{ marginHorizontal: 16, marginTop: 14, height: 52, borderRadius: 26, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Pressable onPress={() => openPage('/charts')} style={{ marginHorizontal: 16, marginTop: 14, height: 52, borderRadius: 26, backgroundColor: C.card, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
               <Icon name="chart.bar.fill" size={18} color={C.roseSoft} />
               <Text style={{ color: C.text, fontWeight: '700', fontSize: 16 }}>{tr('Charts')}</Text>
             </Pressable>

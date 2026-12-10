@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useEffect, useId } from 'react';
+import { useContext, useEffect, useId } from 'react';
 
 import { VideoAccessory } from '@/components/video-accessory';
 import { openVideoById, useVideo } from '@/lib/video';
@@ -19,6 +19,7 @@ import { artistNames, itemToTrack, type Item, type Shelf, type Track } from '@/l
 import { Art, Button, Card, Glass, Icon, IconButton, MoodTile, SectionTitle, SongRow, T, openItem } from './ui';
 
 import { tr } from '@/lib/i18n';
+import { InTabContext, openPage } from '@/lib/tab-chrome';
 // ── shelf renderer (Home, Artist, Explore, Mood) ─────────────────────────
 
 export function ShelfView({ shelf, onMore }: { shelf: Shelf; onMore?: () => void }) {
@@ -140,8 +141,8 @@ export function TrackActionsHost() {
         getSong(track.id)?.downloadState === 'done'
           ? { icon: 'checkmark.circle.fill', label: tr('Remove download'), run: () => removeDownload(track.id) }
           : { icon: 'arrow.down.circle', label: tr('Download'), run: () => download(track) },
-        ...(track.artists[0]?.id ? [{ icon: 'person', label: tr('Go to {name}', { name: track.artists[0].name }), run: () => router.push({ pathname: '/artist/[id]', params: { id: track.artists[0].id! } }) }] : []),
-        ...(track.album?.id ? [{ icon: 'square.stack', label: tr('Go to album'), run: () => router.push({ pathname: '/album/[id]', params: { id: track.album!.id! } }) }] : []),
+        ...(track.artists[0]?.id ? [{ icon: 'person', label: tr('Go to {name}', { name: track.artists[0].name }), run: () => openPage({ pathname: '/artist/[id]', params: { id: track.artists[0].id! } }) }] : []),
+        ...(track.album?.id ? [{ icon: 'square.stack', label: tr('Go to album'), run: () => openPage({ pathname: '/album/[id]', params: { id: track.album!.id! } }) }] : []),
         ...(room === 'in_room' ? [{ icon: 'person.2', label: tr('Suggest to room'), run: () => suggest(track) }] : []),
         { icon: 'moon', label: tr('Sleep timer'), run: () => router.push('/sleep') },
         { icon: 'square.and.arrow.up', label: tr('Share'), run: () => Share.share({ message: `${track.title} · ${artistNames(track.artists)}\nhttps://music.youtube.com/watch?v=${track.id}` }) },
@@ -247,10 +248,13 @@ export function MiniPlayer({ compact }: { compact?: boolean }) {
 
 /** Mini player for stacked screens that sit above the tab bar. */
 export function FloatingMini() {
+  // Inside a tab the tab bar already carries the mini player.
+  const inTab = useContext(InTabContext);
   const cur = usePlayer((s) => s.current);
   const video = useVideo((s) => !!s.id);
   const insets = useSafeAreaInsets();
   // An open video replaces the music mini. Android docks the video's own bar; iOS shows it here.
+  if (inTab) return null;
   if (video && Platform.OS === 'ios') {
     return (
       <View style={[st.floatWrap, { bottom: Math.max(18, insets.bottom + 10) }]} pointerEvents="box-none">

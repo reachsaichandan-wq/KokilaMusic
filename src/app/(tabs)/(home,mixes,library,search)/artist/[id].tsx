@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Pressable, Share, View, useWindowDimensions } from 'react-native';
 
@@ -14,12 +14,13 @@ import { toggleSavedSynced } from '@/lib/sync';
 import { artist } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
+import { openPage } from '@/lib/tab-chrome';
 type Artist = Awaited<ReturnType<typeof artist>>;
 
 // Shelves with a "more" page (Albums, Singles, Videos…) become tabs of the discography screen.
 const openDiscography = (a: Artist, start: string) => {
   const tabs = a.shelves.filter((s) => s.browseId).map((s) => ({ title: s.title, browseId: s.browseId!, params: s.params }));
-  router.push({ pathname: '/discography', params: { artist: a.title, tabs: JSON.stringify(tabs), start } });
+  openPage({ pathname: '/discography', params: { artist: a.title, tabs: JSON.stringify(tabs), start } });
 };
 
 /** Round outlined button of the artist action row. */
@@ -78,7 +79,7 @@ export default function ArtistScreen() {
             <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, marginTop: 28, marginBottom: 4 }}>
               <Text style={{ flex: 1, color: C.text, fontSize: 20, fontWeight: '800' }}>{tr('Popular')}</Text>
               {a.meta?.songsBrowseId ? (
-                <Pressable onPress={() => router.push({ pathname: '/playlist/[id]', params: { id: a.meta!.songsBrowseId!.replace(/^VL/, '') } })} accessibilityRole="button" accessibilityLabel={tr('All songs')} hitSlop={8}>
+                <Pressable onPress={() => openPage({ pathname: '/playlist/[id]', params: { id: a.meta!.songsBrowseId!.replace(/^VL/, '') } })} accessibilityRole="button" accessibilityLabel={tr('All songs')} hitSlop={8}>
                   <Text style={{ color: C.text2, fontSize: 13, fontWeight: '600' }}>{tr('More')}</Text>
                 </Pressable>
               ) : null}

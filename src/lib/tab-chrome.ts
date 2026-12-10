@@ -1,6 +1,6 @@
 import { requireOptionalNativeModule } from 'expo';
-import { useSegments } from 'expo-router';
-import { useEffect, useRef, type RefObject } from 'react';
+import { router, useSegments, type Href } from 'expo-router';
+import { createContext, useEffect, useRef, type RefObject } from 'react';
 import { AccessibilityInfo, Platform, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { makeMutable, withTiming } from 'react-native-reanimated';
 import { create } from 'zustand';
@@ -57,6 +57,9 @@ export function onTabScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
   else if (dy < -8) setTabBarHidden(false);
 }
 
+/** True inside a tab's stack, where the tab bar already shows the mini player. */
+export const InTabContext = createContext(false);
+
 type Scrollable = { scrollTo: (o: { y: number; animated?: boolean }) => void };
 const scrollers = new Map<string, () => void>();
 
@@ -68,32 +71,79 @@ export function useScrollToTopOnRetap(tab: string, ref: RefObject<Scrollable | n
   }, [tab, ref]);
 }
 
-/** Called when the tab that is already selected is tapped again. */
+// ── where the user is ────────────────────────────────────────────────────────
+// Each tab is a route group with its own stack: (home), (mixes), (library), (search).
+
+export type TabName = 'index' | 'mixes' | 'library' | 'search';
+const GROUP: Record<TabName, string> = { index: '(home)', mixes: '(mixes)', library: '(library)', search: '(search)' };
+const TAB_OF: Record<string, TabName> = { '(home)': 'index', '(mixes)': 'mixes', '(library)': 'library', '(search)': 'search' };
+
+function tabOf(segments: string[]): { tab: TabName; root: boolean } | null {
+  if (segments[0] !== '(tabs)') return null;
+  const tab = TAB_OF[segments[1] ?? '(home)'] ?? 'index';
+  const rest = segments.slice(2);
+  return { tab, root: rest.length === 0 || (rest.length === 1 && (rest[0] === tab || rest[0] === 'index')) };
+}
+
+let segmentsNow: string[] = [];
+let lastTab: TabName = 'index';
+/** Root layout: keeps the current route segments for code outside React (openPage). */
+export function useTrackSegments() {
+  const segments = useSegments() as string[];
+  useEffect(() => {
+    segmentsNow = segments;
+    const t = tabOf(segments);
+    if (t) lastTab = t.tab;
+  }, [segments]);
+}
+
+/** The selected tab, and whether it shows its first screen; null when a page sits over the tabs. */
+export function useCurrentTab(): { tab: TabName; root: boolean } | null {
+  return tabOf(useSegments() as string[]);
+}
+
+type Page = string | { pathname: string; params?: Record<string, string | number | undefined> };
+
+/**
+ * Opens a browse page (album, artist, playlist, downloads…) in a tab's own stack: the tab given,
+ * else the one in use. From a screen over the tabs (the player, a sheet) it first closes back
+ * down to the tabs, so the page opens in the tab the user came from.
+ */
+export function openPage(page: Page, tab?: TabName) {
+  const group = GROUP[tab ?? tabOf(segmentsNow)?.tab ?? lastTab];
+  const target = (typeof page === 'string'
+    ? `/${group}${page}`
+    : { pathname: `/${group}${page.pathname}`, params: page.params }) as Href;
+  if (tabOf(segmentsNow) || !router.canDismiss()) {
+    router.push(target);
+    return;
+  }
+  router.dismissAll();
+  setTimeout(() => router.push(target), 0);
+}
+
+/** Called when the tab that is already selected is tapped again: back to its first screen, then to the top. */
 export function retapTab(tab: string) {
-  scrollers.get(tab)?.();
+  const at = tabOf(segmentsNow);
+  if (at && !at.root && router.canDismiss()) router.dismissAll();
+  else scrollers.get(tab)?.();
   lastY = 0;
   setTabBarHidden(false);
 }
 
-/** The selected tab's route name ('index', 'mixes', 'library', 'search'), or null off the tabs. */
-export function useCurrentTab(): string | null {
-  const segments = useSegments() as string[];
-  if (segments[0] !== '(tabs)') return null;
-  return segments[1] ?? 'index';
-}
-
 /** Light selection tick whenever the selected tab changes; also brings the bar back. */
 export function useTabHaptics() {
-  const tab = useCurrentTab();
+  const at = useCurrentTab();
+  const tab = at?.tab ?? null;
+  const root = at?.root ?? false;
   const prev = useRef(tab);
+  // Opening or closing a page inside a tab, or a screen over the tabs: the bar shows again.
   useEffect(() => {
-    if (!tab) {
-      // A page was pushed over the tabs: have the bar showing again when the user comes back.
-      lastY = 0;
-      setTabBarHidden(false);
-      return;
-    }
-    if (prev.current === tab) return;
+    lastY = 0;
+    setTabBarHidden(false);
+  }, [tab, root]);
+  useEffect(() => {
+    if (!tab || prev.current === tab) return;
     const first = prev.current == null;
     prev.current = tab;
     lastY = 0;

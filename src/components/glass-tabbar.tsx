@@ -1,24 +1,26 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, type Href } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { BackHandler, Modal, Pressable, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import Reanimated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useVideo } from '@/lib/video';
-import { TabList, TabSlot, TabTrigger, Tabs, type TabTriggerSlotProps } from 'expo-router/ui';
+import { TabList, TabSlot, TabTrigger, Tabs, useTabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 
 import { C } from '@/constants/theme';
 import { useDownloads } from '@/lib/downloads';
 import { tr } from '@/lib/i18n';
 import { next, togglePlay, usePlayer } from '@/lib/player';
-import { Haptics, pinTabBar, retapTab, tabBarHidden, useCurrentTab, useTabBarHidden } from '@/lib/tab-chrome';
+import { Haptics, openPage, pinTabBar, retapTab, tabBarHidden, useCurrentTab, useTabBarHidden, type TabName } from '@/lib/tab-chrome';
 import { artistNames } from '@/lib/types';
 
 import { Text } from './text';
 import { Art, BlurContent, BlurScope, Glass, Icon } from './ui';
 
-type Shortcut = { label: string; href: Href };
+/** A long-press shortcut: a browse page (opened in `tab`'s stack) or a screen over the tabs. */
+type Shortcut = { label: string; page: string; tab?: TabName };
+const go = (s: Shortcut) => (s.tab ? openPage(s.page, s.tab) : router.push(s.page as never));
 
 /**
  * The design's floating glass tab bar (TabBar.dc.html), used where native
@@ -29,17 +31,6 @@ type Shortcut = { label: string; href: Href };
  * back on the way up; tapping the selected tab scrolls to the top; holding a tab opens shortcuts.
  */
 export function GlassTabs() {
-  // Android back on Mixes, Library or Search goes Home first; on Home it leaves the app as usual.
-  const tab = useCurrentTab();
-  useEffect(() => {
-    if (!tab || tab === 'index') return;
-    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      router.navigate('/');
-      return true;
-    });
-    return () => sub.remove();
-  }, [tab]);
-
   return (
     <BlurScope>
       <Tabs style={{ flex: 1, backgroundColor: C.ink }}>
@@ -47,10 +38,10 @@ export function GlassTabs() {
           <TabSlot />
         </BlurContent>
         <TabList style={{ display: 'none' }}>
-          <TabTrigger name="index" href="/" />
-          <TabTrigger name="mixes" href="/mixes" />
-          <TabTrigger name="library" href="/library" />
-          <TabTrigger name="search" href="/search" />
+          <TabTrigger name="(home)" href="/" />
+          <TabTrigger name="(mixes)" href="/mixes" />
+          <TabTrigger name="(library)" href="/library" />
+          <TabTrigger name="(search)" href="/search" />
         </TabList>
         <Bar />
       </Tabs>
@@ -63,6 +54,20 @@ const GAP = 10;
 
 function Bar() {
   const insets = useSafeAreaInsets();
+  // Android back on the first screen of Mixes, Library or Search goes to Home (keeping whatever Home
+  // had open); on Home it leaves the app as usual. Deeper in a tab, back goes up that tab's stack.
+  const at = useCurrentTab();
+  const tab = at?.root ? at.tab : null;
+  const { switchTab } = useTabTrigger({ name: '(home)' });
+  useEffect(() => {
+    if (!tab || tab === 'index') return;
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      switchTab('(home)', {});
+      return true;
+    });
+    return () => sub.remove();
+  }, [tab, switchTab]);
+
   const cur = usePlayer((s) => s.current);
   const video = useVideo((s) => !!s.id);
   const hidden = useTabBarHidden((s) => s.hidden);
@@ -79,16 +84,16 @@ function Bar() {
       {video ? <View style={{ height: 58 }} /> : cur ? <Mini /> : null}
       <Reanimated.View pointerEvents={hidden ? 'none' : 'box-none'} importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'} style={[{ flexDirection: 'row', gap: GAP, alignItems: 'center' }, fade]}>
         <Glass float style={st.nav}>
-          <TabTrigger name="index" asChild><TabButton tab="index" icon="house.fill" label={tr('Home')} /></TabTrigger>
-          <TabTrigger name="mixes" asChild>
-            <TabButton tab="mixes" icon="music.note" label={tr('Mixes')} shortcuts={[{ label: tr('Build a radio'), href: '/radio' }, { label: tr('Moods & genres'), href: '/explore' }]} />
+          <TabTrigger name="(home)" asChild><TabButton tab="index" icon="house.fill" label={tr('Home')} /></TabTrigger>
+          <TabTrigger name="(mixes)" asChild>
+            <TabButton tab="mixes" icon="music.note" label={tr('Mixes')} shortcuts={[{ label: tr('Build a radio'), page: '/radio' }, { label: tr('Moods & genres'), page: '/explore', tab: 'mixes' }]} />
           </TabTrigger>
-          <TabTrigger name="library" asChild>
-            <TabButton tab="library" icon="books.vertical.fill" label={tr('Library')} badge={unseen > 0} shortcuts={[{ label: tr('Downloads'), href: '/downloads' }, { label: tr('History'), href: '/history' }]} />
+          <TabTrigger name="(library)" asChild>
+            <TabButton tab="library" icon="books.vertical.fill" label={tr('Library')} badge={unseen > 0} shortcuts={[{ label: tr('Downloads'), page: '/downloads', tab: 'library' }, { label: tr('History'), page: '/history', tab: 'library' }]} />
           </TabTrigger>
         </Glass>
-        <TabTrigger name="search" asChild>
-          <SearchButton shortcuts={[{ label: tr('Charts'), href: '/charts' }, { label: tr('Moods & genres'), href: '/explore' }]} />
+        <TabTrigger name="(search)" asChild>
+          <SearchButton shortcuts={[{ label: tr('Charts'), page: '/charts', tab: 'search' }, { label: tr('Moods & genres'), page: '/explore', tab: 'search' }]} />
         </TabTrigger>
       </Reanimated.View>
     </Reanimated.View>
@@ -120,7 +125,7 @@ function useShortcuts(shortcuts: Shortcut[] | undefined) {
         accessibilityActions: shortcuts.map((s) => ({ name: s.label, label: s.label })),
         onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => {
           const s = shortcuts.find((x) => x.label === e.nativeEvent.actionName);
-          if (s) router.push(s.href);
+          if (s) go(s);
         },
       }
     : {};
@@ -183,7 +188,7 @@ function ShortcutMenu({ items, onClose }: { items: Shortcut[]; onClose: () => vo
               key={it.label}
               onPress={() => {
                 onClose();
-                router.push(it.href);
+                go(it);
               }}
               accessibilityRole="menuitem"
               style={({ pressed }) => [st.menuRow, i > 0 && st.menuSep, pressed && { backgroundColor: 'rgba(255,255,255,.08)' }]}>

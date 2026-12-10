@@ -18,8 +18,13 @@ const dir = () => {
 interface DlState {
   active: Record<string, number>; // id -> progress 0..1
   version: number;
+  /** Downloads finished since the Library was last opened (the Library tab's badge). */
+  unseen: number;
 }
-export const useDownloads = create<DlState>(() => ({ active: {}, version: 0 }));
+export const useDownloads = create<DlState>(() => ({ active: {}, version: 0, unseen: 0 }));
+export const markDownloadsSeen = () => {
+  if (useDownloads.getState().unseen) useDownloads.setState({ unseen: 0 });
+};
 const bump = (p: Partial<DlState>) => useDownloads.setState((s) => ({ ...s, ...p, version: s.version + 1 }));
 
 let lastWifiWarn = 0;
@@ -54,6 +59,7 @@ export async function download(t: Track) {
     } as any);
     const file: File = (await task.downloadAsync()) ?? target;
     setDownload(t.id, 'done', file.uri, file.size ?? null);
+    useDownloads.setState((st) => ({ unseen: st.unseen + 1 }));
   } catch {
     setDownload(t.id, 'failed');
   } finally {

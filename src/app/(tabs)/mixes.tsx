@@ -1,10 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useMemo } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useMemo, useRef, useState } from 'react';
+import { Animated, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import { Text } from '@/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { CollapsingTitle } from '@/components/collapsing-title';
 import { ShelfView } from '@/components/media';
 import { Art, ErrorView, Icon, IconButton, Loading, SectionTitle } from '@/components/ui';
 import { C } from '@/constants/theme';
@@ -13,6 +14,7 @@ import { useLoad, useNow } from '@/lib/hooks';
 import { playRadio } from '@/lib/player';
 import { artistNames, type Shelf } from '@/lib/types';
 import { explore, home } from '@/lib/yt/client';
+import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
 
 import { tr } from '@/lib/i18n';
 const DAY = 86_400_000;
@@ -58,13 +60,20 @@ export default function Mixes() {
   // "Made for you": radios seeded from what this phone has played most (local only).
   const now = useNow(3_600_000);
   const seeds = useMemo(() => mostPlayed(now - 30 * DAY, 8), [now]);
+  const [scrollY] = useState(() => new Animated.Value(0));
+  const scroller = useRef<ScrollViewInstance>(null);
+  useScrollToTopOnRetap('mixes', scroller);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ink }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 160 }}>
+      <Animated.ScrollView
+        ref={scroller}
+        contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 160 }}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true, listener: onTabScroll })}
+        scrollEventThrottle={16}>
         <LinearGradient colors={['rgba(61,220,151,.22)', 'rgba(6,6,10,0)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 360 }} />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
-          <Text style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Mixes')}</Text>
+          <Text accessibilityRole="header" style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Mixes')}</Text>
           <IconButton name="radio" label={tr('Build a radio')} onPress={() => router.push('/radio')} />
         </View>
 
@@ -99,7 +108,8 @@ export default function Mixes() {
         {err && !shelves ? <ErrorView error={err} retry={load} /> : null}
         {!shelves && !err ? <Loading /> : null}
         {shelves?.map((sh, i) => <ShelfView key={sh.title + i} shelf={sh} onMore={sh.browseId ? () => router.push({ pathname: '/mood', params: { id: sh.browseId!, params: sh.params ?? '', title: sh.title } }) : undefined} />)}
-      </ScrollView>
+      </Animated.ScrollView>
+      <CollapsingTitle title={tr('Mixes')} scrollY={scrollY} />
     </View>
   );
 }

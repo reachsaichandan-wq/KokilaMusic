@@ -1,20 +1,22 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useState } from 'react';
-import { Alert, Animated, Pressable, RefreshControl, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { Alert, Animated, Pressable, RefreshControl, View, type ScrollViewInstance } from 'react-native';
 import { Progressive } from '@/components/progressive';
 import { Text } from '@/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ArtBackdrop, StatusScrim } from '@/components/backdrop';
+import { ArtBackdrop } from '@/components/backdrop';
+import { CollapsingTitle } from '@/components/collapsing-title';
 import { openActions, openPlaylistPicker } from '@/components/media';
 import { Art, Button, ChipRow, Empty, Icon, IconButton, SongRow, openItem, subtitleOf } from '@/components/ui';
 import { C } from '@/constants/theme';
 import { downloadedSongs, historyByDay, likedSongs, localPlaylists, savedItems, type LocalPlaylist } from '@/lib/db';
-import { downloadAll, removeDownload, useDownloads } from '@/lib/downloads';
+import { downloadAll, markDownloadsSeen, removeDownload, useDownloads } from '@/lib/downloads';
 import { playQueue } from '@/lib/player';
 import { likeSong, syncLibrary, useSync, ytHistoryCache } from '@/lib/sync';
 import { useSettings } from '@/lib/settings';
 import type { Track } from '@/lib/types';
+import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
 
 import { tr } from '@/lib/i18n';
 const ago = (t: number) => {
@@ -33,18 +35,30 @@ export default function Library() {
   const sync = useSync();
   const signedIn = useSettings((x) => !!x.signedInName);
   useFocusEffect(useCallback(() => setTick((t) => t + 1), []));
+  // Opening the Library clears the tab's "new downloads" badge, and keeps it clear while it is open.
+  useFocusEffect(
+    useCallback(() => {
+      markDownloadsSeen();
+      return useDownloads.subscribe((s) => {
+        if (s.unseen) markDownloadsSeen();
+      });
+    }, []),
+  );
   const [scrollY] = useState(() => new Animated.Value(0));
+  const scroller = useRef<ScrollViewInstance>(null);
+  useScrollToTopOnRetap('library', scroller);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ink }}>
       <Animated.ScrollView
+        ref={scroller}
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: 160 }}
-        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true, listener: onTabScroll })}
         scrollEventThrottle={16}
         refreshControl={signedIn ? <RefreshControl tintColor={C.roseSoft} refreshing={sync.running} onRefresh={() => syncLibrary()} /> : undefined}>
         <ArtBackdrop />
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 16, gap: 8 }}>
-          <Text style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Library')}</Text>
+          <Text accessibilityRole="header" style={{ color: C.text, fontSize: 34, fontWeight: '800', flex: 1 }}>{tr('Library')}</Text>
           <IconButton name="clock" label={tr('History')} onPress={() => router.push('/history')} />
           <IconButton name="chart.bar.xaxis" label={tr('Your stats')} onPress={() => router.push('/wrapped')} />
           <IconButton name="plus" label={tr('New playlist')} onPress={() => router.push('/new-playlist')} />
@@ -73,7 +87,7 @@ export default function Library() {
         </View>
         <Body key={tab + tick + dlVersion + (sync.last ?? 0)} tab={tab} />
       </Animated.ScrollView>
-      <StatusScrim scrollY={scrollY} />
+      <CollapsingTitle title={tr('Library')} scrollY={scrollY} />
     </View>
   );
 }

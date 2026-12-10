@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Animated, Pressable, RefreshControl, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 import { Text } from '@/components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +15,7 @@ import { artistNames } from '@/lib/types';
 import { useLoad } from '@/lib/hooks';
 import { playQueue, usePlayer } from '@/lib/player';
 import { useSettings } from '@/lib/settings';
+import { onTabScroll, useScrollToTopOnRetap } from '@/lib/tab-chrome';
 import { home, quickPicks, type HomeData } from '@/lib/yt/client';
 
 import { tr } from '@/lib/i18n';
@@ -55,6 +56,8 @@ export default function Home() {
   if (!chip && data?.chips.length && chips !== data.chips) setChips(data.chips);
 
   const [scrollY] = useState(() => new Animated.Value(0));
+  const scroller = useRef<ScrollViewInstance>(null);
+  useScrollToTopOnRetap('index', scroller);
   // The floating header's real height (greeting + chips + its 26pt fade). Content starts right under
   // the chips: minus the fade, plus a 14pt gap, minus the first shelf's own 22pt top margin.
   const [headerH, setHeaderH] = useState(0);
@@ -75,11 +78,13 @@ export default function Home() {
     <View style={{ flex: 1, backgroundColor: C.ink }}>
       <BlurContent>
       <Animated.ScrollView
+        ref={scroller}
         contentContainerStyle={{ paddingTop: contentTop, paddingBottom: 160 }}
         refreshControl={<RefreshControl tintColor={C.roseSoft} refreshing={false} onRefresh={reload} />}
         onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], {
           useNativeDriver: false,
-          listener: (e: { nativeEvent: { layoutMeasurement: { height: number }; contentOffset: { y: number }; contentSize: { height: number } } }) => {
+          listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+            onTabScroll(e);
             const { layoutMeasurement, contentOffset, contentSize } = e.nativeEvent;
             if (layoutMeasurement.height + contentOffset.y > contentSize.height - 800) more();
           },

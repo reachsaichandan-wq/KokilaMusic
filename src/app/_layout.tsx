@@ -26,6 +26,8 @@ import { EvaluatorHost } from '@/lib/yt/evaluator';
 installLogCapture();
 SplashScreen.preventAutoHideAsync();
 
+const edgeSwipeOnly = { fullScreenGestureEnabled: false } as const;
+
 const theme = { ...DarkTheme, colors: { ...DarkTheme.colors, background: C.ink, card: C.ink, primary: C.rose, text: C.text } };
 
 export default function RootLayout() {
@@ -57,10 +59,18 @@ export default function RootLayout() {
         <EvaluatorHost />
         {show ? (
           <>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ink } }}>
+            {/* iOS: swipe back from anywhere on a pushed page, not just the left edge. Pages with
+                sideways-scrolling rows keep the edge swipe, so the two gestures don't compete. */}
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ink }, fullScreenGestureEnabled: true }}>
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="album/[id]" options={edgeSwipeOnly} />
+              <Stack.Screen name="artist/[id]" options={edgeSwipeOnly} />
+              <Stack.Screen name="discography" options={edgeSwipeOnly} />
+              <Stack.Screen name="charts" options={edgeSwipeOnly} />
+              <Stack.Screen name="explore" options={edgeSwipeOnly} />
+              <Stack.Screen name="settings/app-log" options={edgeSwipeOnly} />
               <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
-              <Stack.Screen name="player" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+              <Stack.Screen name="player" options={{ ...edgeSwipeOnly, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
               <Stack.Screen name="queue" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.6, 1], sheetGrabberVisible: true }} />
               <Stack.Screen name="lyrics-editor" options={{ presentation: 'fullScreenModal' }} />
               <Stack.Screen name="share-lyrics" options={{ presentation: 'modal' }} />

@@ -517,7 +517,6 @@
  "Sound and output": "Suara dan output",
  "Sound and playback": "Suara dan pemutaran",
  "Sound and playback · {device}": "Suara dan pemutaran · {device}",
- "Sound output": "Output suara",
  "Source code": "Kode sumber",
  "Sources are tried in the order set in Settings › Lyrics.": "Sumber dicoba sesuai urutan di Setelan › Lirik.",
  "Sources, timing and translation": "Sumber, waktu, dan terjemahan",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, unduhan baru"
+ "{label}, new downloads": "{label}, unduhan baru",
+ "Cast": "Transmisikan",
+ "Casting to {device}": "Mentransmisikan ke {device}",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Untuk memutar di TV atau speaker, buka Setelan Cepat lalu ketuk Transmisikan."
 }

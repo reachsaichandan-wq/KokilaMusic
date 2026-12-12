@@ -32,6 +32,8 @@ interface PlayerState {
   sleepAt?: number;
   radioSeed?: string;
   volume: number;
+  /** Name of the Chromecast the music is playing on, while casting. */
+  castDevice?: string;
 }
 
 export const usePlayer = create<PlayerState>(() => ({
@@ -75,6 +77,235 @@ function ensure(): AudioPlaylist {
   return pl;
 }
 
+// ── Chromecast ───────────────────────────────────────────────────────────────
+// While a Cast session is up, the receiver plays the music and this phone only drives it: every
+// control below goes to `castOut` instead of the native playlist. lib/cast.ts sets it.
+
+/** A song the receiver can fetch itself: a plain, remote, non-HLS audio file. */
+export interface CastMedia {
+  url: string;
+  mime: string;
+}
+
+export interface CastOutput {
+  device: string;
+  /** Replaces whatever the receiver plays with this song. */
+  load(t: Track, media: CastMedia, at: number, play: boolean, rate: number): Promise<void>;
+  /** Queues a song right after the current one on the receiver, unless it is already there. */
+  queueNext(t: Track, media: CastMedia): Promise<void>;
+  /** Queues a song right before the current one (Previous on the Cast notification). */
+  queuePrevious(t: Track, media: CastMedia): Promise<void>;
+  /** Asks the receiver for a fresh status. */
+  refresh(): void;
+  play(): void;
+  pause(): void;
+  seek(seconds: number): void;
+  setRate(rate: number): void;
+  setVolume(v: number): void;
+  stop(): void;
+}
+
+export interface CastStatus {
+  /** Song id (customData) of the receiver's current item. */
+  id?: string;
+  state: 'playing' | 'paused' | 'buffering' | 'loading' | 'idle' | null;
+  idle?: 'finished' | 'error' | 'cancelled' | 'interrupted' | null;
+  position: number;
+  duration?: number;
+}
+
+let castOut: CastOutput | null = null;
+/** Id of the song the phone treats as playing on the receiver. */
+let castLoadedId: string | null = null;
+/** Id in the receiver's last status. */
+let castLastId: string | null = null;
+/** While a song is being loaded, statuses about any other song are stale. */
+let castLoading = false;
+/** YouTube client and format of each cast stream, for the log when the TV can't open one. */
+const castDiag = new Map<string, string>();
+
+export const isCasting = () => !!castOut;
+
+/** Downloads (file://) and the HLS audio playlists can't be reached from a TV: always a plain stream. */
+async function castMedia(t: Track): Promise<CastMedia> {
+  const s = await resolveStream(t.id, settings().quality, false, { file: true });
+  castDiag.set(t.id, `client ${/[?&]c=([^&]+)/.exec(s.url)?.[1] ?? '?'}, itag ${s.itag}, ${s.mime}`);
+  return { url: s.url, mime: s.mime.split(';')[0].trim() || 'audio/mp4' };
+}
+
+/**
+ * Puts the songs before and after the current one in the receiver's own queue: it then moves on by
+ * itself (also with this phone asleep), and Next/Previous on the Cast notification work.
+ */
+async function castFill(out: CastOutput) {
+  const token = loadToken;
+  const cur = get().current;
+  if (!cur) return;
+  const ok = () => token === loadToken && castOut === out && get().current?.id === cur.id;
+  const nc = nextCursor();
+  const next = nc != null ? trackAt(nc) : undefined;
+  try {
+    if (next && next.id !== cur.id) {
+      const media = await castMedia(next);
+      if (ok()) await out.queueNext(next, media);
+    }
+    const s = get();
+    const prev = s.cursor > 0 && s.repeat !== 'one' ? trackAt(s.cursor - 1) : undefined;
+    if (prev && prev.id !== cur.id && ok()) {
+      const media = await castMedia(prev);
+      if (ok()) await out.queuePrevious(prev, media);
+    }
+  } catch (e) {
+    console.warn('[cast] could not queue the next song:', e instanceof Error ? e.message : e);
+  }
+}
+
+async function castCursor(cursor: number, autoplay: boolean, at = 0) {
+  const out = castOut;
+  const token = ++loadToken;
+  const t = trackAt(cursor);
+  if (!out || !t) return;
+  set({ cursor, current: t, buffering: true, error: undefined });
+  castLoading = true;
+  castLoadedId = t.id;
+  finishedId = null;
+  try {
+    const media = await castMedia(t);
+    if (token !== loadToken || castOut !== out) return;
+    await out.load(t, media, at, autoplay, settings().playbackSpeed);
+    if (token !== loadToken) return;
+    await beginTrack(t);
+    set({ position: at, buffering: autoplay });
+  } catch (e) {
+    if (token !== loadToken) return;
+    castLoadedId = null;
+    const msg = e instanceof Error ? e.message : String(e);
+    console.warn(`[cast] could not play ${t.title} (${t.id}) on ${out.device}:`, msg, castDiag.get(t.id) ?? '');
+    set({ buffering: false, error: `Couldn’t play on ${out.device}: ${msg}` });
+    return;
+  } finally {
+    if (token === loadToken) castLoading = false;
+  }
+  // The receiver's status about the new song may have come while it was loading: ask again.
+  out.refresh();
+  void castFill(out);
+}
+
+/** The receiver moved to another song of its queue by itself (song ended, or the notification). */
+function castMoved(id: string) {
+  const s = get();
+  const nc = nextCursor();
+  let cursor = nc != null && trackAt(nc)?.id === id ? nc : -1;
+  if (cursor < 0 && s.cursor > 0 && trackAt(s.cursor - 1)?.id === id) cursor = s.cursor - 1;
+  if (cursor < 0) cursor = s.order.findIndex((qi) => s.queue[qi]?.id === id);
+  if (cursor < 0) {
+    // A song that has since left the queue: play what should come next instead.
+    if (nc != null) void castCursor(nc, true);
+    return;
+  }
+  finishListen();
+  castLoadedId = id;
+  finishedId = null;
+  set({ cursor });
+  const track = trackAt(cursor);
+  if (track) void beginTrack(track);
+  if (castOut) void castFill(castOut);
+}
+
+/**
+ * A Cast session started: the receiver takes over. `resumedId` is the song a session that was
+ * already running is playing (the app was reopened while the TV kept going): carry on with it.
+ */
+export function startCasting(out: CastOutput, resumed = false, resumedId?: string) {
+  const s = get();
+  const at = s.position;
+  const wasPlaying = s.playing;
+  castOut = out;
+  castLoadedId = null;
+  castLastId = null;
+  castLoading = false;
+  if (pl) {
+    quiet();
+    pl.pause();
+    try {
+      pl.setActiveForLockScreen(false);
+    } catch {}
+  }
+  set({ castDevice: out.device, playing: false });
+  if (resumedId) {
+    const cursor = s.order.findIndex((qi) => s.queue[qi]?.id === resumedId);
+    castLoadedId = castLastId = resumedId;
+    if (cursor >= 0) {
+      set({ cursor });
+      const track = trackAt(cursor);
+      if (track) void beginTrack(track);
+    }
+    out.refresh();
+    void castFill(out);
+    return;
+  }
+  if (s.current) void castCursor(s.cursor, resumed ? false : wasPlaying, at);
+}
+
+/** The Cast session ended: music comes back to this phone, paused where the receiver stopped. */
+export function stopCasting() {
+  if (!castOut) return;
+  castOut = null;
+  castLoadedId = castLastId = null;
+  castLoading = false;
+  loadToken++;
+  const s = get();
+  set({ castDevice: undefined, playing: false, buffering: false });
+  if (s.current) void loadCursor(s.cursor, false, s.position);
+}
+
+/** Playback state reported by the receiver. */
+export function onCastStatus(st: CastStatus) {
+  if (!castOut) return;
+  if (castLoading && st.id !== castLoadedId) return;
+  // The receiver went on from the song we gave it to another one of its queue.
+  if (!castLoading && st.id && castLoadedId && st.id !== castLoadedId && castLastId === castLoadedId) castMoved(st.id);
+  if (st.id) castLastId = st.id;
+  if (st.id && st.id !== castLoadedId) return;
+
+  const now = Date.now();
+  const playing = st.state === 'playing';
+  if (playing && lastTick) listenedMs += now - lastTick;
+  lastTick = playing ? now : 0;
+  const s = get();
+  set({
+    playing,
+    buffering: st.state === 'buffering' || st.state === 'loading',
+    position: st.position,
+    duration: st.duration && st.duration > 0 ? st.duration : s.duration,
+  });
+  if (s.current && !scrobbled && s.duration > 30 && (listenedMs > s.duration * 500 || listenedMs > 240_000)) {
+    scrobbled = true;
+    lastfmScrobble(s.current, startedAt);
+  }
+  if (st.state !== 'idle' || !castLoadedId || castLoadedId !== s.current?.id || finishedId === castLoadedId) return;
+  if (st.idle === 'finished') {
+    // The end of the receiver's queue (or repeat one): we pick what comes next.
+    finishedId = castLoadedId;
+    const nc = nextCursor();
+    if (nc != null) void castCursor(nc, true);
+    else finishListen();
+  } else if (st.idle === 'error') {
+    finishedId = castLoadedId;
+    console.warn(`[cast] ${castOut.device} could not play ${s.current.title} (${s.current.id}):`, castDiag.get(s.current.id) ?? '');
+    set({ buffering: false, error: `Couldn’t play on ${castOut.device}: the TV could not open this song.` });
+  }
+}
+
+/** Position updates between statuses. */
+export function onCastProgress(position: number, duration: number) {
+  if (!castOut || castLoading || castLastId !== castLoadedId) return;
+  const s = get();
+  set({ position, duration: duration > 0 ? duration : s.duration });
+  const seg = s.playing ? s.segments.find((g) => position >= g.start && position < g.end - 0.5) : undefined;
+  if (seg) castOut.seek(seg.end);
+}
+
 const AUDIO_MODE = { playsInSilentMode: true, shouldPlayInBackground: isOwnBuild, interruptionMode: 'doNotMix' } as const;
 /** True while a music video holds the Now Playing controls (yieldToVideo → reclaimNowPlaying). */
 let videoOwnsNowPlaying = false;
@@ -94,6 +325,10 @@ function claimAudioSession(relock = true) {
 
 /** Start music: own the session first so Now Playing (lock screen, Dynamic Island) can show. */
 function playNow() {
+  if (castOut) {
+    castOut.play();
+    return;
+  }
   if (!pl) return;
   // Music starting means music owns Now Playing again, even if a video had it.
   const relock = videoOwnsNowPlaying;
@@ -162,8 +397,9 @@ function cachedSource(t: Track): AudioSource | null {
 }
 
 function lockScreen(t: Track) {
-  // Expo Go has no background playback service (config plugin), so binding fails there.
-  if (!pl || !isOwnBuild) return;
+  // Expo Go has no background playback service (config plugin), so binding fails there. While
+  // casting, the Cast notification is the lock-screen player.
+  if (!pl || !isOwnBuild || castOut) return;
   try {
     pl.setActiveForLockScreen(
       true,
@@ -175,6 +411,10 @@ function lockScreen(t: Track) {
 
 let userVolume = 1;
 function applyVolume(stream = get().stream) {
+  if (castOut) {
+    castOut.setVolume(userVolume);
+    return;
+  }
   if (!pl) return;
   const db = stream?.loudnessDb;
   const norm = settings().normalizeVolume && db != null && db > 0 ? Math.max(0.3, Math.pow(10, -db / 20)) : 1;
@@ -211,7 +451,8 @@ async function beginTrack(t: Track, stream?: Stream) {
 }
 
 /** Loads the track at `cursor` and rebuilds the native window around it. */
-async function loadCursor(cursor: number, autoplay = true) {
+async function loadCursor(cursor: number, autoplay = true, at = 0) {
+  if (castOut) return castCursor(cursor, autoplay, at);
   const token = ++loadToken;
   const t = trackAt(cursor);
   if (!t) return;
@@ -241,6 +482,10 @@ async function loadCursor(cursor: number, autoplay = true) {
     p.loop = get().repeat === 'one' ? 'single' : 'none';
     p.playbackRate = settings().playbackSpeed;
     await beginTrack(t, stream);
+    if (at > 0) {
+      p.seekTo(at);
+      set({ position: at });
+    }
     if (autoplay) playNow();
     if (autoplay && stream) watchStart(t, token, stream);
     prefetchNext();
@@ -269,6 +514,10 @@ function watchStart(t: Track, token: number, stream: Stream) {
 
 let prefetching = false;
 async function prefetchNext() {
+  if (castOut) {
+    void castFill(castOut);
+    return;
+  }
   if (prefetching || !pl) return;
   const nc = nextCursor();
   if (nc == null || get().repeat === 'one') return;
@@ -334,7 +583,7 @@ function onTrackChanged({ currentIndex }: { currentIndex: number; previousIndex:
 
 /** Points the queue at whatever song the native player is actually playing. */
 function syncFromNative() {
-  if (!pl || loading || Date.now() < quietUntil) return;
+  if (!pl || castOut || loading || Date.now() < quietUntil) return;
   const id = slots[pl.currentIndex];
   const s = get();
   if (!id || s.current?.id === id) return;
@@ -353,6 +602,8 @@ function syncFromNative() {
 let finishedId: string | null = null;
 
 function onStatus(st: AudioPlaylistStatus) {
+  // The local player is paused while casting; its statuses say nothing about the music.
+  if (castOut) return;
   const now = Date.now();
   if (st.playing && lastTick) listenedMs += now - lastTick;
   if (!st.playing && get().playing && !loading) trimBehind();
@@ -478,6 +729,13 @@ export function replaceUpcoming(tracks: Track[]) {
 
 export function togglePlay() {
   const s = get();
+  if (castOut) {
+    if (!s.current) return;
+    if (castLoadedId !== s.current.id) void castCursor(s.cursor, true);
+    else if (s.playing) castOut.pause();
+    else castOut.play();
+    return;
+  }
   if (!pl || !pl.trackCount) {
     if (s.current) loadCursor(s.cursor);
     return;
@@ -486,7 +744,7 @@ export function togglePlay() {
   else playNow();
 }
 
-export const pause = () => pl?.pause();
+export const pause = () => (castOut ? castOut.pause() : pl?.pause());
 
 export function next() {
   const s = get();
@@ -499,14 +757,14 @@ export function next() {
 export function previous() {
   const s = get();
   if (s.position > 3 || s.cursor === 0) {
-    pl?.seekTo(0);
+    seek(0);
     return;
   }
   finishListen();
   loadCursor(s.cursor - 1);
 }
 
-export const seek = (seconds: number) => pl?.seekTo(Math.max(0, seconds));
+export const seek = (seconds: number) => (castOut ? castOut.seek(Math.max(0, seconds)) : pl?.seekTo(Math.max(0, seconds)));
 export const skipTo = (cursorPos: number) => {
   finishListen();
   loadCursor(cursorPos);
@@ -537,6 +795,7 @@ export function toggleShuffle() {
 
 export function setSpeed(rate: number) {
   settings().set('playbackSpeed', rate);
+  castOut?.setRate(rate);
   if (pl) pl.playbackRate = rate;
 }
 
@@ -550,7 +809,7 @@ export function setSleepTimer(minutes: number | null) {
   const at = Date.now() + minutes * 60_000;
   set({ sleepAt: at });
   sleepTimer = setTimeout(() => {
-    pl?.pause();
+    pause();
     set({ sleepAt: undefined });
   }, minutes * 60_000);
 }
@@ -558,6 +817,7 @@ export function setSleepTimer(minutes: number | null) {
 /** A video is taking over the screen and the Now Playing controls: pause music and let go of them. */
 export function yieldToVideo() {
   videoOwnsNowPlaying = true;
+  castOut?.pause();
   if (!pl) return;
   pl.pause();
   try {
@@ -575,6 +835,8 @@ export function reclaimNowPlaying() {
 
 export function stop() {
   finishListen();
+  castOut?.stop();
+  castLoadedId = null;
   pl?.pause();
   pl?.clearLockScreenControls();
   pl?.clear();
@@ -600,11 +862,11 @@ function shuffleInPlace<T>(a: T[]) {
 export const remote = {
   async load(t: Track, positionSec: number, play: boolean) {
     if (get().current?.id !== t.id) await playQueue([t], 0, 'Listen Together');
-    pl?.seekTo(positionSec);
+    seek(positionSec);
     if (play) playNow();
-    else pl?.pause();
+    else pause();
   },
-  seek: (s: number) => pl?.seekTo(s),
+  seek: (s: number) => seek(s),
   play: () => playNow(),
-  pause: () => pl?.pause(),
+  pause: () => pause(),
 };

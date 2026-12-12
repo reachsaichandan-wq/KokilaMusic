@@ -517,7 +517,6 @@
  "Sound and output": "ശബ്ദവും ഔട്ട്പുട്ടും",
  "Sound and playback": "ശബ്ദവും പ്ലേബാക്കും",
  "Sound and playback · {device}": "ശബ്ദവും പ്ലേബാക്കും · {device}",
- "Sound output": "ശബ്ദ ഔട്ട്പുട്ട്",
  "Source code": "സോഴ്സ് കോഡ്",
  "Sources are tried in the order set in Settings › Lyrics.": "ക്രമീകരണങ്ങൾ › വരികൾ ൽ സജ്ജമാക്കിയ ക്രമത്തിൽ ഉറവിടങ്ങൾ പരീക്ഷിക്കും.",
  "Sources, timing and translation": "ഉറവിടങ്ങൾ, സമയം, വിവർത്തനം",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, പുതിയ ഡൗൺലോഡുകൾ"
+ "{label}, new downloads": "{label}, പുതിയ ഡൗൺലോഡുകൾ",
+ "Cast": "കാസ്റ്റ്",
+ "Casting to {device}": "{device}-ലേക്ക് കാസ്റ്റ് ചെയ്യുന്നു",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "ടിവിയിലോ സ്പീക്കറിലോ പ്ലേ ചെയ്യാൻ, ക്വിക്ക് സെറ്റിങ്സ് തുറന്ന് കാസ്റ്റ് ടാപ്പ് ചെയ്യുക."
 }

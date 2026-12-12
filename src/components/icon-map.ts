@@ -122,5 +122,6 @@ export const MATERIAL: Record<string, string> = {
   'quote.opening': 'format_quote',
   'text.badge.plus': 'playlist_add',
   'airplayaudio': 'cast',
+  'cast.connected': 'cast_connected',
   'ellipsis.vertical.bubble': 'more_vert',
 };

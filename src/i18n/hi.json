@@ -517,7 +517,6 @@
  "Sound and output": "आवाज़ और आउटपुट",
  "Sound and playback": "आवाज़ और प्लेबैक",
  "Sound and playback · {device}": "आवाज़ और प्लेबैक · {device}",
- "Sound output": "साउंड आउटपुट",
  "Source code": "सोर्स कोड",
  "Sources are tried in the order set in Settings › Lyrics.": "स्रोत सेटिंग › लिरिक्स में तय क्रम से आज़माए जाते हैं।",
  "Sources, timing and translation": "स्रोत, टाइमिंग और अनुवाद",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, नए डाउनलोड"
+ "{label}, new downloads": "{label}, नए डाउनलोड",
+ "Cast": "कास्ट",
+ "Casting to {device}": "{device} पर कास्ट हो रहा है",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "टीवी या स्पीकर पर चलाने के लिए क्विक सेटिंग्स खोलें और कास्ट पर टैप करें।"
 }

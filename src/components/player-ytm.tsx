@@ -36,6 +36,7 @@ import {
 import { artistNames, fmtTime, itemToTrack, type Shelf, type Track } from '@/lib/types';
 import { chipQueue, queueMixes, rateVideo, related, videoFor, videoInfo, type QueueChip } from '@/lib/yt/client';
 
+import { NativeCastButton, openCastPicker } from '@/lib/cast';
 import { tr } from '@/lib/i18n';
 // The YouTube Music layout: Song/Video switch, square cover, action chips, slim seek bar, a big
 // round play button, and the queue pulled up from the bottom over a full-bleed cover.
@@ -153,7 +154,7 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
             <VideoAirPlayButton tint={WHITE} activeTint="#ff4e6a" prioritizeVideoDevices={isVideo} style={{ width: 30, height: 30 }} />
           </View>
         ) : (
-          <Tap icon="airplayaudio" label={tr('Sound output')} onPress={() => router.push('/settings/playback')} />
+          <CastTap />
         )}
         <Tap icon="ellipsis" label={tr('More actions')} onPress={() => openActions(cur)} />
       </View>
@@ -261,6 +262,27 @@ export function YtmPlayer({ m }: { m: PlayerModel }) {
 }
 
 /* ---------- pieces ---------- */
+
+/**
+ * Android's cast button: picks a Chromecast (or controls the one playing). The native Cast button
+ * has to be on screen for the Cast dialog to open, so an invisible one sits under ours.
+ */
+function CastTap() {
+  const device = usePlayer((s) => s.castDevice);
+  return (
+    <View>
+      {NativeCastButton ? <NativeCastButton style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} importantForAccessibility="no-hide-descendants" /> : null}
+      <Tap
+        icon={device ? 'cast.connected' : 'airplayaudio'}
+        color={device ? ACCENT_CAST : WHITE}
+        label={device ? tr('Casting to {device}', { device }) : tr('Cast')}
+        onPress={() => void openCastPicker()}
+      />
+    </View>
+  );
+}
+
+const ACCENT_CAST = '#ff4e6a';
 
 function Tap({ icon, label, onPress, size = 24, color = WHITE, dot }: { icon: string; label: string; onPress: () => void; size?: number; color?: string; dot?: boolean }) {
   return (
@@ -545,7 +567,9 @@ function RelatedSheet({ cur, playing, onToggle, onClose }: { cur: Track; playing
             <View style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
               <VideoAirPlayButton tint={WHITE} activeTint="#ff4e6a" style={{ width: 28, height: 28 }} />
             </View>
-          ) : null}
+          ) : (
+            <CastTap />
+          )}
           <Tap icon={playing ? 'pause.fill' : 'play.fill'} size={26} label={playing ? tr('Pause') : tr('Play')} onPress={onToggle} />
         </Pressable>
       </Animated.View>

@@ -517,7 +517,6 @@
  "Sound and output": "Âm thanh và đầu ra",
  "Sound and playback": "Âm thanh và phát lại",
  "Sound and playback · {device}": "Âm thanh và phát lại · {device}",
- "Sound output": "Đầu ra âm thanh",
  "Source code": "Mã nguồn",
  "Sources are tried in the order set in Settings › Lyrics.": "Các nguồn được thử theo thứ tự đặt trong Cài đặt › Lời bài hát.",
  "Sources, timing and translation": "Nguồn, căn giờ và bản dịch",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, bản tải xuống mới"
+ "{label}, new downloads": "{label}, bản tải xuống mới",
+ "Cast": "Truyền",
+ "Casting to {device}": "Đang truyền tới {device}",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Để phát trên TV hoặc loa, hãy mở Cài đặt nhanh và chạm vào Truyền."
 }

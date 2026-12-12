@@ -517,7 +517,6 @@
  "Sound and output": "音と出力",
  "Sound and playback": "音と再生",
  "Sound and playback · {device}": "音と再生 · {device}",
- "Sound output": "音声出力",
  "Source code": "ソースコード",
  "Sources are tried in the order set in Settings › Lyrics.": "ソースは 設定 › 歌詞 で設定した順に試されます。",
  "Sources, timing and translation": "ソース、タイミング、翻訳",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}、新しいダウンロード"
+ "{label}, new downloads": "{label}、新しいダウンロード",
+ "Cast": "キャスト",
+ "Casting to {device}": "{device} にキャスト中",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "テレビやスピーカーで再生するには、クイック設定を開いて「キャスト」をタップしてください。"
 }

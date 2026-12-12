@@ -517,7 +517,6 @@
  "Sound and output": "শব্দ ও আউটপুট",
  "Sound and playback": "শব্দ ও প্লেব্যাক",
  "Sound and playback · {device}": "শব্দ ও প্লেব্যাক · {device}",
- "Sound output": "সাউন্ড আউটপুট",
  "Source code": "সোর্স কোড",
  "Sources are tried in the order set in Settings › Lyrics.": "সেটিংস › লিরিক্স-এ নির্ধারিত ক্রমে উৎসগুলো চেষ্টা করা হয়।",
  "Sources, timing and translation": "উৎস, সময় ও অনুবাদ",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, নতুন ডাউনলোড"
+ "{label}, new downloads": "{label}, নতুন ডাউনলোড",
+ "Cast": "কাস্ট",
+ "Casting to {device}": "{device}-এ কাস্ট হচ্ছে",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "টিভি বা স্পিকারে চালাতে, কুইক সেটিংস খুলে কাস্ট-এ ট্যাপ করুন।"
 }

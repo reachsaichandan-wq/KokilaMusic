@@ -517,7 +517,6 @@
  "Sound and output": "ಧ್ವನಿ ಮತ್ತು ಔಟ್‌ಪುಟ್",
  "Sound and playback": "ಧ್ವನಿ ಮತ್ತು ಪ್ಲೇಬ್ಯಾಕ್",
  "Sound and playback · {device}": "ಧ್ವನಿ ಮತ್ತು ಪ್ಲೇಬ್ಯಾಕ್ · {device}",
- "Sound output": "ಧ್ವನಿ ಔಟ್‌ಪುಟ್",
  "Source code": "ಮೂಲ ಕೋಡ್",
  "Sources are tried in the order set in Settings › Lyrics.": "ಮೂಲಗಳನ್ನು ಸೆಟ್ಟಿಂಗ್‌ಗಳು › ಸಾಹಿತ್ಯ ದಲ್ಲಿ ಹೊಂದಿಸಿದ ಕ್ರಮದಲ್ಲಿ ಪ್ರಯತ್ನಿಸಲಾಗುತ್ತದೆ.",
  "Sources, timing and translation": "ಮೂಲಗಳು, ಸಮಯ ಮತ್ತು ಅನುವಾದ",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, ಹೊಸ ಡೌನ್‌ಲೋಡ್‌ಗಳು"
+ "{label}, new downloads": "{label}, ಹೊಸ ಡೌನ್‌ಲೋಡ್‌ಗಳು",
+ "Cast": "ಕ್ಯಾಸ್ಟ್",
+ "Casting to {device}": "{device} ಗೆ ಕ್ಯಾಸ್ಟ್ ಆಗುತ್ತಿದೆ",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "ಟಿವಿ ಅಥವಾ ಸ್ಪೀಕರ್‌ನಲ್ಲಿ ಪ್ಲೇ ಮಾಡಲು, ಕ್ವಿಕ್ ಸೆಟ್ಟಿಂಗ್ಸ್ ತೆರೆದು ಕ್ಯಾಸ್ಟ್ ಒತ್ತಿ."
 }

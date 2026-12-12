@@ -517,7 +517,6 @@
  "Sound and output": "Sonido y salida",
  "Sound and playback": "Sonido y reproducción",
  "Sound and playback · {device}": "Sonido y reproducción · {device}",
- "Sound output": "Salida de sonido",
  "Source code": "Código fuente",
  "Sources are tried in the order set in Settings › Lyrics.": "Las fuentes se prueban en el orden fijado en Ajustes › Letras.",
  "Sources, timing and translation": "Fuentes, sincronía y traducción",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, descargas nuevas"
+ "{label}, new downloads": "{label}, descargas nuevas",
+ "Cast": "Enviar",
+ "Casting to {device}": "Enviando a {device}",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Para reproducir en una TV o un altavoz, abre los ajustes rápidos y toca Enviar."
 }

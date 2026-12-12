@@ -517,7 +517,6 @@
  "Sound and output": "소리 및 출력",
  "Sound and playback": "소리 및 재생",
  "Sound and playback · {device}": "소리 및 재생 · {device}",
- "Sound output": "소리 출력",
  "Source code": "소스 코드",
  "Sources are tried in the order set in Settings › Lyrics.": "소스는 설정 › 가사에서 정한 순서대로 시도됩니다.",
  "Sources, timing and translation": "소스, 타이밍, 번역",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, 새 다운로드"
+ "{label}, new downloads": "{label}, 새 다운로드",
+ "Cast": "전송",
+ "Casting to {device}": "{device}(으)로 전송 중",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "TV나 스피커에서 재생하려면 빠른 설정을 열고 전송을 탭하세요."
 }

@@ -517,7 +517,6 @@
  "Sound and output": "ਆਵਾਜ਼ ਅਤੇ ਆਉਟਪੁੱਟ",
  "Sound and playback": "ਆਵਾਜ਼ ਅਤੇ ਪਲੇਬੈਕ",
  "Sound and playback · {device}": "ਆਵਾਜ਼ ਅਤੇ ਪਲੇਬੈਕ · {device}",
- "Sound output": "ਸਾਊਂਡ ਆਉਟਪੁੱਟ",
  "Source code": "ਸੋਰਸ ਕੋਡ",
  "Sources are tried in the order set in Settings › Lyrics.": "ਸਰੋਤ ਸੈਟਿੰਗਾਂ › ਬੋਲ ਵਿੱਚ ਤੈਅ ਕ੍ਰਮ ਅਨੁਸਾਰ ਅਜ਼ਮਾਏ ਜਾਂਦੇ ਹਨ.",
  "Sources, timing and translation": "ਸਰੋਤ, ਸਮਾਂ ਅਤੇ ਅਨੁਵਾਦ",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, ਨਵੇਂ ਡਾਊਨਲੋਡ"
+ "{label}, new downloads": "{label}, ਨਵੇਂ ਡਾਊਨਲੋਡ",
+ "Cast": "ਕਾਸਟ",
+ "Casting to {device}": "{device} 'ਤੇ ਕਾਸਟ ਹੋ ਰਿਹਾ ਹੈ",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "ਟੀਵੀ ਜਾਂ ਸਪੀਕਰ 'ਤੇ ਚਲਾਉਣ ਲਈ, ਕੁਇੱਕ ਸੈਟਿੰਗਾਂ ਖੋਲ੍ਹੋ ਅਤੇ ਕਾਸਟ 'ਤੇ ਟੈਪ ਕਰੋ।"
 }

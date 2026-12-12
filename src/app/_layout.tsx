@@ -17,6 +17,7 @@ import { C } from '@/constants/theme';
 import { loadAccount } from '@/lib/account';
 import { analyticsScreen, startAnalytics } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
+import { initCast } from '@/lib/cast';
 import { initPlayer } from '@/lib/player';
 import { startWatchBridge } from '@/lib/watch';
 import { syncDirection } from '@/lib/i18n';
@@ -49,6 +50,7 @@ export default function RootLayout() {
       startAnalytics();
       await loadAccount();
       await initPlayer();
+      initCast();
       startWatchBridge();
       setReady(true);
     })();

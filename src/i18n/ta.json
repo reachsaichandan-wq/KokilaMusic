@@ -517,7 +517,6 @@
  "Sound and output": "ஒலி மற்றும் வெளியீடு",
  "Sound and playback": "ஒலி மற்றும் இயக்கம்",
  "Sound and playback · {device}": "ஒலி மற்றும் இயக்கம் · {device}",
- "Sound output": "ஒலி வெளியீடு",
  "Source code": "மூலக் குறியீடு",
  "Sources are tried in the order set in Settings › Lyrics.": "அமைப்புகள் › பாடல் வரிகள் இல் அமைத்த வரிசையில் மூலங்கள் முயற்சிக்கப்படும்.",
  "Sources, timing and translation": "மூலங்கள், நேரம் மற்றும் மொழிபெயர்ப்பு",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}, புதிய பதிவிறக்கங்கள்"
+ "{label}, new downloads": "{label}, புதிய பதிவிறக்கங்கள்",
+ "Cast": "அனுப்பு",
+ "Casting to {device}": "{device}-க்கு அனுப்பப்படுகிறது",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "டிவி அல்லது ஸ்பீக்கரில் இயக்க, விரைவு அமைப்புகளைத் திறந்து அனுப்பு என்பதைத் தட்டவும்."
 }

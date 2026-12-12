@@ -517,7 +517,6 @@
  "Sound and output": "الصوت والإخراج",
  "Sound and playback": "الصوت والتشغيل",
  "Sound and playback · {device}": "الصوت والتشغيل · {device}",
- "Sound output": "مخرج الصوت",
  "Source code": "الشيفرة المصدرية",
  "Sources are tried in the order set in Settings › Lyrics.": "تُجرَّب المصادر بالترتيب المحدد في الإعدادات › الكلمات.",
  "Sources, timing and translation": "المصادر والتوقيت والترجمة",
@@ -715,5 +714,8 @@
  "SID=…; HSID=…; SAPISID=…": "SID=…; HSID=…; SAPISID=…",
  "Sai": "Sai",
  "clarity.ms (Microsoft Clarity)": "clarity.ms (Microsoft Clarity)",
- "{label}, new downloads": "{label}، تنزيلات جديدة"
+ "{label}, new downloads": "{label}، تنزيلات جديدة",
+ "Cast": "إرسال",
+ "Casting to {device}": "يتم الإرسال إلى {device}",
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "للتشغيل على تلفزيون أو مكبر صوت، افتح الإعدادات السريعة واضغط على \"إرسال\"."
 }

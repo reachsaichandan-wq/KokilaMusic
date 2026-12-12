@@ -9,6 +9,7 @@
     "@microsoft/react-native-clarity": "^4.9.2",
     "@preeternal/react-native-cookie-manager": "^7.0.0",
     "expo": "~58.1.1",
+    "expo-application": "~58.1.2",
     "expo-asset": "~58.0.21",
     "expo-audio": "~58.0.12",
     "expo-blur": "~58.0.6",

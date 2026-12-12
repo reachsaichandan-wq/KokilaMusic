@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}、新しいダウンロード",
  "Cast": "キャスト",
  "Casting to {device}": "{device} にキャスト中",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "テレビやスピーカーで再生するには、クイック設定を開いて「キャスト」をタップしてください。"
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "テレビやスピーカーで再生するには、クイック設定を開いて「キャスト」をタップしてください。",
+ "New app version available": "アプリの新しいバージョンがあります",
+ "Install it over this one. Your library and settings stay.": "このアプリに上書きでインストールしてください。ライブラリと設定はそのまま残ります。",
+ "Download the new version": "新しいバージョンをダウンロード"
 }

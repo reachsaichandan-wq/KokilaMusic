@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}، تنزيلات جديدة",
  "Cast": "إرسال",
  "Casting to {device}": "يتم الإرسال إلى {device}",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "للتشغيل على تلفزيون أو مكبر صوت، افتح الإعدادات السريعة واضغط على \"إرسال\"."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "للتشغيل على تلفزيون أو مكبر صوت، افتح الإعدادات السريعة واضغط على \"إرسال\".",
+ "New app version available": "يتوفر إصدار جديد من التطبيق",
+ "Install it over this one. Your library and settings stay.": "ثبّته فوق هذا الإصدار. ستبقى مكتبتك وإعداداتك.",
+ "Download the new version": "نزّل الإصدار الجديد"
 }

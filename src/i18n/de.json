@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, neue Downloads",
  "Cast": "Streamen",
  "Casting to {device}": "Streamt auf {device}",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "Um auf einem Fernseher oder Lautsprecher abzuspielen, öffne die Schnelleinstellungen und tippe auf „Streamen“."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Um auf einem Fernseher oder Lautsprecher abzuspielen, öffne die Schnelleinstellungen und tippe auf „Streamen“.",
+ "New app version available": "Neue App-Version verfügbar",
+ "Install it over this one. Your library and settings stay.": "Installiere sie über diese hier. Mediathek und Einstellungen bleiben erhalten.",
+ "Download the new version": "Neue Version herunterladen"
 }

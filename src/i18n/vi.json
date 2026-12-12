@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, bản tải xuống mới",
  "Cast": "Truyền",
  "Casting to {device}": "Đang truyền tới {device}",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "Để phát trên TV hoặc loa, hãy mở Cài đặt nhanh và chạm vào Truyền."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Để phát trên TV hoặc loa, hãy mở Cài đặt nhanh và chạm vào Truyền.",
+ "New app version available": "Đã có phiên bản ứng dụng mới",
+ "Install it over this one. Your library and settings stay.": "Cài đè lên bản này. Thư viện và cài đặt của bạn vẫn được giữ.",
+ "Download the new version": "Tải phiên bản mới"
 }

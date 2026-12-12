@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, 새 다운로드",
  "Cast": "전송",
  "Casting to {device}": "{device}(으)로 전송 중",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "TV나 스피커에서 재생하려면 빠른 설정을 열고 전송을 탭하세요."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "TV나 스피커에서 재생하려면 빠른 설정을 열고 전송을 탭하세요.",
+ "New app version available": "새 앱 버전이 있습니다",
+ "Install it over this one. Your library and settings stay.": "이 앱 위에 설치하세요. 보관함과 설정은 그대로 유지됩니다.",
+ "Download the new version": "새 버전 다운로드"
 }

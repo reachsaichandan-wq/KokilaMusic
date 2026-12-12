@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, descargas nuevas",
  "Cast": "Enviar",
  "Casting to {device}": "Enviando a {device}",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "Para reproducir en una TV o un altavoz, abre los ajustes rápidos y toca Enviar."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "Para reproducir en una TV o un altavoz, abre los ajustes rápidos y toca Enviar.",
+ "New app version available": "Nueva versión de la app disponible",
+ "Install it over this one. Your library and settings stay.": "Instálala sobre esta. Tu biblioteca y tus ajustes se conservan.",
+ "Download the new version": "Descargar la nueva versión"
 }

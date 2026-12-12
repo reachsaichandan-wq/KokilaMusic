@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, புதிய பதிவிறக்கங்கள்",
  "Cast": "அனுப்பு",
  "Casting to {device}": "{device}-க்கு அனுப்பப்படுகிறது",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "டிவி அல்லது ஸ்பீக்கரில் இயக்க, விரைவு அமைப்புகளைத் திறந்து அனுப்பு என்பதைத் தட்டவும்."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "டிவி அல்லது ஸ்பீக்கரில் இயக்க, விரைவு அமைப்புகளைத் திறந்து அனுப்பு என்பதைத் தட்டவும்.",
+ "New app version available": "ஆப்பின் புதிய பதிப்பு கிடைக்கிறது",
+ "Install it over this one. Your library and settings stay.": "இதன் மேலேயே நிறுவுங்கள். உங்கள் லைப்ரரியும் அமைப்புகளும் அப்படியே இருக்கும்.",
+ "Download the new version": "புதிய பதிப்பைப் பதிவிறக்கு"
 }

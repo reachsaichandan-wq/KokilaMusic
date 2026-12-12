@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, নতুন ডাউনলোড",
  "Cast": "কাস্ট",
  "Casting to {device}": "{device}-এ কাস্ট হচ্ছে",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "টিভি বা স্পিকারে চালাতে, কুইক সেটিংস খুলে কাস্ট-এ ট্যাপ করুন।"
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "টিভি বা স্পিকারে চালাতে, কুইক সেটিংস খুলে কাস্ট-এ ট্যাপ করুন।",
+ "New app version available": "অ্যাপের নতুন সংস্করণ এসেছে",
+ "Install it over this one. Your library and settings stay.": "এটির উপরেই ইনস্টল করুন। আপনার লাইব্রেরি ও সেটিংস থেকে যাবে।",
+ "Download the new version": "নতুন সংস্করণ ডাউনলোড করুন"
 }

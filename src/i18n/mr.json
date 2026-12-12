@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, नवीन डाउनलोड",
  "Cast": "कास्ट",
  "Casting to {device}": "{device} वर कास्ट होत आहे",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "टीव्ही किंवा स्पीकरवर वाजवण्यासाठी क्विक सेटिंग्ज उघडा आणि कास्ट वर टॅप करा."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "टीव्ही किंवा स्पीकरवर वाजवण्यासाठी क्विक सेटिंग्ज उघडा आणि कास्ट वर टॅप करा.",
+ "New app version available": "अ‍ॅपची नवी आवृत्ती उपलब्ध आहे",
+ "Install it over this one. Your library and settings stay.": "याच्यावरच इन्स्टॉल करा. तुमची लायब्ररी आणि सेटिंग्ज तशीच राहतील.",
+ "Download the new version": "नवी आवृत्ती डाउनलोड करा"
 }

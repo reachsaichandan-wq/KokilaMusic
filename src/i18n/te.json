@@ -717,5 +717,8 @@
  "{label}, new downloads": "{label}, కొత్త డౌన్‌లోడ్‌లు",
  "Cast": "క్యాస్ట్",
  "Casting to {device}": "{device}కి క్యాస్ట్ అవుతోంది",
- "To play on a TV or speaker, open Quick Settings and tap Cast.": "టీవీ లేదా స్పీకర్‌లో ప్లే చేయడానికి క్విక్ సెట్టింగ్స్ తెరిచి క్యాస్ట్ నొక్కండి."
+ "To play on a TV or speaker, open Quick Settings and tap Cast.": "టీవీ లేదా స్పీకర్‌లో ప్లే చేయడానికి క్విక్ సెట్టింగ్స్ తెరిచి క్యాస్ట్ నొక్కండి.",
+ "New app version available": "యాప్ కొత్త వెర్షన్ అందుబాటులో ఉంది",
+ "Install it over this one. Your library and settings stay.": "దీనిపైనే ఇన్‌స్టాల్ చేయండి. మీ లైబ్రరీ, సెట్టింగ్స్ అలాగే ఉంటాయి.",
+ "Download the new version": "కొత్త వెర్షన్ డౌన్‌లోడ్ చేయండి"
 }

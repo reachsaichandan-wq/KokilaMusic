@@ -82,7 +82,11 @@ function noteOf(manifest: unknown): string | undefined {
 
 function changesOf(manifest: unknown): Change[] | undefined {
   const m = manifest as { extra?: { expoClient?: { extra?: { changelog?: unknown } } } } | undefined;
-  const list = m?.extra?.expoClient?.extra?.changelog;
+  return parseChanges(m?.extra?.expoClient?.extra?.changelog);
+}
+
+/** A changelog list from app.json (`extra.changelog`, `extra.latestApk.notes`), cleaned up. */
+export function parseChanges(list: unknown): Change[] | undefined {
   if (!Array.isArray(list)) return undefined;
   const out = list
     .map((c): Change | null =>

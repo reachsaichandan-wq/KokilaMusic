@@ -509,18 +509,45 @@ export interface Stream {
   contentLength?: number;
   /** An HLS media playlist (audio only), not a single file: playable, not downloadable. */
   hls?: boolean;
+  /** How it was found, so a stream that won't play can rule its route out for the next songs. */
+  route?: StreamRoute;
 }
 
+/** visionOS HLS with the signed-in account, visionOS HLS without it, or a plain file from other clients. */
+export type StreamRoute = 'vision-account' | 'vision-anon' | 'file';
+
 const streamCache = new Map<string, Stream>();
+
+/** Routes whose streams didn't play recently, until when to skip them. */
+const failedRoutes = new Map<StreamRoute, number>();
+const ROUTE_PAUSE_MS = 30 * 60_000;
+const routeOk = (r: StreamRoute) => (failedRoutes.get(r) ?? 0) < Date.now();
+
+/**
+ * The player got this stream but nothing played (YouTube answers, then refuses the media itself;
+ * for example the account's session is flagged on this network). Skip its route for a while and
+ * forget the cached stream, so the next try takes another route.
+ */
+export function streamFailed(videoId: string, s: Stream) {
+  if (s.route) failedRoutes.set(s.route, Date.now() + ROUTE_PAUSE_MS);
+  for (const key of [...streamCache.keys()]) if (key.startsWith(`${videoId}:`) && streamCache.get(key) === s) streamCache.delete(key);
+  // Every route failed: start over rather than never playing again.
+  if ((['vision-account', 'vision-anon', 'file'] as const).every((r) => !routeOk(r))) failedRoutes.clear();
+}
 
 /**
  * Audio as HLS from the visionOS client: YouTube still serves full
  * streams through these playlists while the plain audio-file URLs of the other clients stop after
  * the first few hundred KB (403). Picks the audio-only rendition from the master playlist.
  */
+/** The last visionOS answer was YouTube's "confirm you're not a bot" wall. */
+let lastBotWall = false;
+
 async function visionAudioHls(c: Innertube, videoId: string, quality: 'high' | 'low'): Promise<Stream | null> {
   const info: any = await c.getInfo(videoId, { client: 'VISIONOS' as any });
   const master: string | undefined = info?.streaming_data?.hls_manifest_url;
+  const ps = info?.playability_status;
+  lastBotWall = !master && (ps?.status === 'LOGIN_REQUIRED' || /bot|sign in to confirm/i.test(`${ps?.reason ?? ''}`));
   if (!master) {
     console.warn(`[stream] visionOS gave no HLS for ${videoId}: ${info?.playability_status?.status ?? 'no status'} ${info?.playability_status?.reason ?? ''}`);
     return null;
@@ -554,14 +581,29 @@ async function visionAudioHls(c: Innertube, videoId: string, quality: 'high' | '
 export async function resolveStream(videoId: string, quality: 'high' | 'low' = 'high', video = false, opts: { file?: boolean } = {}): Promise<Stream> {
   const key = `${videoId}:${quality}:${video ? 'v' : 'a'}${opts.file ? 'f' : ''}`;
   const hit = streamCache.get(key);
-  if (hit && hit.expiresAt - Date.now() > 10 * 60_000) return hit;
+  if (hit && hit.expiresAt - Date.now() > 10 * 60_000 && (!hit.route || routeOk(hit.route))) return hit;
   const c = await yt();
-  // For listening: the visionOS HLS audio first (signed in, then without the account).
+  // For listening: the visionOS HLS audio first, without the account and then with it (as in Flow,
+  // which keeps playing when the account's session is refused), skipping a route whose streams just
+  // failed to play. If YouTube walls the anonymous visitor ("confirm you're not a bot"), a fresh
+  // visitor id is tried once.
   if (!video && !opts.file) {
-    for (const get of isSignedIn() ? [yt, ytAnon] : [ytAnon]) {
+    const sessions = isSignedIn() ? [ytAnon, yt] : [ytAnon];
+    let freshTried = false;
+    for (const get of sessions) {
+      const route: StreamRoute = get === ytAnon ? 'vision-anon' : 'vision-account';
+      if (!routeOk(route)) continue;
       try {
         const s = await visionAudioHls(await get(), videoId, quality);
+        if (!s && get === ytAnon && lastBotWall && !freshTried) {
+          freshTried = true;
+          lastBotWall = false;
+          anon = null; // a new visitor id, tried once after the other sessions
+          sessions.push(ytAnon);
+          continue;
+        }
         if (s) {
+          s.route = route;
           streamCache.set(key, s);
           return s;
         }
@@ -570,7 +612,9 @@ export async function resolveStream(videoId: string, quality: 'high' | 'low' = '
       }
     }
   }
-  const clients = ['YTMUSIC', 'IOS', 'ANDROID_VR', 'TV'];
+  // Checked Dec 2026: IOS and YouTube Kids audio files load all the way; Android VR's are refused
+  // past the first part (403), so it comes after them.
+  const clients = ['YTMUSIC', 'IOS', 'YTKIDS', 'ANDROID_VR', 'TV'];
   let last: unknown;
   for (const client of clients) {
     try {
@@ -588,6 +632,7 @@ export async function resolveStream(videoId: string, quality: 'high' | 'low' = '
         loudnessDb: info.player_config?.audio_config?.loudness_db ?? fmt.loudness_db,
         expiresAt: exp,
         contentLength: fmt.content_length,
+        route: 'file',
       };
       streamCache.set(key, s);
       return s;

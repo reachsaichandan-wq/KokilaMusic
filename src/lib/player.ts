@@ -8,7 +8,7 @@ import { lastfmNowPlaying, lastfmScrobble, sponsorSegments, type Segment } from 
 import { isOwnBuild } from './env';
 import { settings } from './settings';
 import { artistNames, type Track } from './types';
-import { peekStream, resolveStream, upNext, type Stream } from './yt/client';
+import { peekStream, resolveStream, streamFailed, upNext, type Stream } from './yt/client';
 
 export type Repeat = 'off' | 'all' | 'one';
 
@@ -502,14 +502,33 @@ async function loadCursor(cursor: number, autoplay = true, at = 0) {
  * A stream that never starts (YouTube refusing the audio URL) gives no error from the native player:
  * it just stays at 0. Say so in the log and on screen instead of looking like it is playing.
  */
+/** Song id and how many other stream routes were tried for it after one didn't start. */
+let stallRetry = { id: '', n: 0 };
+/** When the user last paused: a song paused before it started isn't a refused stream. */
+let pausedAt = 0;
+
+/**
+ * A stream that never starts (YouTube refusing the media itself) gives no error from the native
+ * player: it just stays at 0. Rule that stream's route out and load the song again, which takes the
+ * next route (account visionOS → anonymous visionOS → plain file). Only when those fail too, say so.
+ */
 function watchStart(t: Track, token: number, stream: Stream) {
+  const since = Date.now();
   setTimeout(() => {
     const s = get();
-    if (token !== loadToken || s.current?.id !== t.id || s.position > 0.5) return;
-    const client = /[?&]c=([^&]+)/.exec(stream.url)?.[1] ?? '?';
-    console.warn(`[player] stream did not start for ${t.title} (${t.id}): client ${client}, itag ${stream.itag}, ${stream.mime}`);
+    if (token !== loadToken || s.current?.id !== t.id || s.position > 0.5 || castOut || pausedAt > since) return;
+    const client = /[?&/]c[=/]([^&/]+)/.exec(stream.url)?.[1] ?? '?';
+    console.warn(`[player] stream did not start for ${t.title} (${t.id}): ${stream.route ?? '?'}, client ${client}, itag ${stream.itag}, ${stream.mime}`);
+    if (stallRetry.id !== t.id) stallRetry = { id: t.id, n: 0 };
+    streamFailed(t.id, stream);
+    if (stallRetry.n < 2) {
+      stallRetry.n++;
+      console.warn(`[player] trying another stream for ${t.title} (attempt ${stallRetry.n + 1})`);
+      void loadCursor(s.cursor, true);
+      return;
+    }
     set({ buffering: false, error: 'Couldn’t play: YouTube refused this stream. Try again later, or sign in again in Settings → Accounts.' });
-  }, 15_000);
+  }, 10_000);
 }
 
 let prefetching = false;
@@ -732,7 +751,7 @@ export function togglePlay() {
   if (castOut) {
     if (!s.current) return;
     if (castLoadedId !== s.current.id) void castCursor(s.cursor, true);
-    else if (s.playing) castOut.pause();
+    else if (s.playing) pause();
     else castOut.play();
     return;
   }
@@ -740,11 +759,14 @@ export function togglePlay() {
     if (s.current) loadCursor(s.cursor);
     return;
   }
-  if (s.playing) pl.pause();
+  if (s.playing) pause();
   else playNow();
 }
 
-export const pause = () => (castOut ? castOut.pause() : pl?.pause());
+export const pause = () => {
+  pausedAt = Date.now();
+  return castOut ? castOut.pause() : pl?.pause();
+};
 
 export function next() {
   const s = get();

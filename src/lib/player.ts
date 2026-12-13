@@ -8,6 +8,7 @@ import { lastfmNowPlaying, lastfmScrobble, sponsorSegments, type Segment } from 
 import { isOwnBuild } from './env';
 import { settings } from './settings';
 import { artistNames, type Track } from './types';
+import { dropPreload, isOffline, preloadedFile, touchPreload } from './preload';
 import { peekStream, resolveStream, streamFailed, upNext, type Stream } from './yt/client';
 
 export type Repeat = 'off' | 'all' | 'one';
@@ -372,11 +373,22 @@ function nextCursor(from = get().cursor): number | null {
   return s.repeat === 'all' && s.order.length ? 0 : null;
 }
 
-async function sourceFor(t: Track): Promise<{ src: AudioSource; stream?: Stream }> {
+/** A file on the phone for this song: downloaded by the user, or preloaded from the queue. */
+function localSource(t: Track): { src: AudioSource; kind: 'download' | 'preload'; loudnessDb?: number } | null {
   const rec = getSong(t.id);
   if (rec?.filePath && rec.downloadState === 'done') {
     const f = new File(rec.filePath);
-    if (f.exists) return { src: { uri: f.uri, name: t.title } };
+    if (f.exists) return { src: { uri: f.uri, name: t.title }, kind: 'download' };
+  }
+  const pre = preloadedFile(t.id);
+  return pre ? { src: { uri: pre.uri, name: t.title }, kind: 'preload', loudnessDb: pre.loudnessDb } : null;
+}
+
+async function sourceFor(t: Track): Promise<{ src: AudioSource; stream?: Stream; local?: 'download' | 'preload'; loudnessDb?: number }> {
+  const local = localSource(t);
+  if (local) {
+    if (local.kind === 'preload') touchPreload(t.id);
+    return { src: local.src, local: local.kind, loudnessDb: local.loudnessDb };
   }
   const stream = await Promise.race([
     resolveStream(t.id, settings().quality),
@@ -387,11 +399,8 @@ async function sourceFor(t: Track): Promise<{ src: AudioSource; stream?: Stream 
 
 /** A source that is ready without any network call, or null. */
 function cachedSource(t: Track): AudioSource | null {
-  const rec = getSong(t.id);
-  if (rec?.filePath && rec.downloadState === 'done') {
-    const f = new File(rec.filePath);
-    if (f.exists) return { uri: f.uri, name: t.title };
-  }
+  const local = localSource(t);
+  if (local) return local.src;
   const hit = peekStream(t.id, settings().quality);
   return hit ? { uri: hit.url, name: t.title } : null;
 }
@@ -410,13 +419,15 @@ function lockScreen(t: Track) {
 }
 
 let userVolume = 1;
-function applyVolume(stream = get().stream) {
+/** Loudness of the playing song (from its stream, or saved with its preloaded file). */
+let curLoudness: number | undefined;
+function applyVolume() {
   if (castOut) {
     castOut.setVolume(userVolume);
     return;
   }
   if (!pl) return;
-  const db = stream?.loudnessDb;
+  const db = curLoudness;
   const norm = settings().normalizeVolume && db != null && db > 0 ? Math.max(0.3, Math.pow(10, -db / 20)) : 1;
   pl.volume = norm * userVolume;
 }
@@ -434,7 +445,7 @@ function finishListen() {
   listenedMs = 0;
 }
 
-async function beginTrack(t: Track, stream?: Stream) {
+async function beginTrack(t: Track, stream?: Stream, loudnessDb = stream?.loudnessDb ?? preloadedFile(t.id)?.loudnessDb) {
   finishListen();
   if (finishedId === t.id) finishedId = null;
   upsertSong(t);
@@ -443,7 +454,8 @@ async function beginTrack(t: Track, stream?: Stream) {
   lastTick = 0;
   set({ current: t, stream, position: 0, duration: t.duration ?? 0, segments: [], error: undefined });
   lockScreen(t);
-  applyVolume(stream);
+  curLoudness = loudnessDb;
+  applyVolume();
   lastfmNowPlaying(t);
   persist();
   sponsorSegments(t.id).then((segments) => get().current?.id === t.id && set({ segments }));
@@ -451,16 +463,19 @@ async function beginTrack(t: Track, stream?: Stream) {
 }
 
 /** Loads the track at `cursor` and rebuilds the native window around it. */
-async function loadCursor(cursor: number, autoplay = true, at = 0) {
+async function loadCursor(cursor: number, autoplay = true, at = 0, auto = false) {
   if (castOut) return castCursor(cursor, autoplay, at);
   const token = ++loadToken;
   const t = trackAt(cursor);
   if (!t) return;
+  // Offline, the queue moving on by itself skips to the next song saved on the phone instead of
+  // waiting for a stream that can't come. (A song the user picks still tries, and says why it can't.)
+  if (auto && isOffline() && !localSource(t) && skipToLocal(cursor)) return;
   set({ cursor, current: t, buffering: true, error: undefined });
   loading = true;
   try {
     const p = ensure();
-    const { src, stream } = await sourceFor(t);
+    const { src, stream, local, loudnessDb } = await sourceFor(t);
     if (token !== loadToken) return;
     // Keep the song before this one loaded behind it when that costs nothing (downloaded, or its
     // stream is still cached), so Previous on the lock screen and Dynamic Island has somewhere to go.
@@ -477,25 +492,67 @@ async function loadCursor(cursor: number, autoplay = true, at = 0) {
       p.add(src);
       slots = [t.id];
     }
+    localSlots = new Set([...(before && beforeSrc && localSource(before) ? [before.id] : []), ...(local ? [t.id] : [])]);
     finishedId = null;
     loading = false;
     p.loop = get().repeat === 'one' ? 'single' : 'none';
     p.playbackRate = settings().playbackSpeed;
-    await beginTrack(t, stream);
+    await beginTrack(t, stream, loudnessDb ?? stream?.loudnessDb);
     if (at > 0) {
       p.seekTo(at);
       set({ position: at });
     }
     if (autoplay) playNow();
     if (autoplay && stream) watchStart(t, token, stream);
+    if (autoplay && local === 'preload') watchLocal(t, token, cursor);
     prefetchNext();
   } catch (e) {
     if (token !== loadToken) return;
     loading = false;
     const msg = e instanceof Error ? e.message : String(e);
     console.warn(`[player] could not play ${t.title} (${t.id}):`, msg);
+    if (auto && isOffline() && skipToLocal(cursor)) return;
     set({ buffering: false, error: `Couldn’t play: ${msg}` });
   }
+}
+
+/** Ids in the native window that play from a file on the phone (not over the network). */
+let localSlots = new Set<string>();
+
+/**
+ * Jumps from `cursor` to the next song in the queue that is saved on the phone (downloaded or
+ * preloaded). False when there is none.
+ */
+function skipToLocal(cursor: number): boolean {
+  const s = get();
+  for (let c = cursor + 1; c < s.order.length; c++) {
+    const t = trackAt(c);
+    if (t && localSource(t)) {
+      console.warn(`[player] offline: skipping to ${t.title}, which is saved on the phone`);
+      void loadCursor(c, true, 0, true);
+      return true;
+    }
+  }
+  return false;
+}
+
+/** A preloaded file that doesn't start is broken: forget it and stream the song instead. */
+function watchLocal(t: Track, token: number, cursor: number) {
+  const since = Date.now();
+  setTimeout(() => {
+    const s = get();
+    if (token !== loadToken || s.current?.id !== t.id || s.position > 0.5 || castOut || pausedAt > since) return;
+    console.warn(`[player] preloaded file did not start for ${t.title} (${t.id}); streaming it instead`);
+    dropPreload(t.id);
+    void loadCursor(cursor, true);
+  }, 6000);
+}
+
+/** A song finished preloading: if it is the next one, put its file in the native queue. */
+export function onPreloaded(id: string) {
+  if (castOut || !pl || prefetching) return;
+  const nc = nextCursor();
+  if (nc != null && trackAt(nc)?.id === id) void prefetchNext();
 }
 
 /**
@@ -542,12 +599,13 @@ async function prefetchNext() {
   if (nc == null || get().repeat === 'one') return;
   const t = trackAt(nc);
   if (!t) return;
-  if (slots[pl.currentIndex + 1] === t.id) return;
+  // Already queued natively: keep it, unless it streams and its preloaded file is now ready.
+  if (slots[pl.currentIndex + 1] === t.id && (localSlots.has(t.id) || !localSource(t))) return;
   prefetching = true;
   let failed = false;
   const token = loadToken;
   try {
-    const { src } = await sourceFor(t);
+    const { src, local } = await sourceFor(t);
     // A new song was picked, or the queue changed, while this was loading: drop it.
     const again = nextCursor();
     if (token !== loadToken || again == null || trackAt(again)?.id !== t.id || !pl) return;
@@ -560,6 +618,8 @@ async function prefetchNext() {
     }
     pl.add(src);
     slots.push(t.id);
+    if (local) localSlots.add(t.id);
+    else localSlots.delete(t.id);
     trimBehind();
   } catch {
     // resolve failure: loadCursor will retry when we get there
@@ -569,7 +629,11 @@ async function prefetchNext() {
   }
   // The queue may have moved on during the load; make sure the right song is preloaded.
   const want = nextCursor();
-  if (!failed && want != null && pl && slots[pl.currentIndex + 1] !== trackAt(want)?.id && get().repeat !== 'one') void Promise.resolve().then(prefetchNext);
+  const wantT = want != null ? trackAt(want) : undefined;
+  const nextSlot = pl ? slots[pl.currentIndex + 1] : undefined;
+  // Wrong song queued next, or it streams while its preloaded file is now ready.
+  const stale = !!wantT && (nextSlot !== wantT.id || (!localSlots.has(wantT.id) && !!localSource(wantT)));
+  if (!failed && pl && stale && get().repeat !== 'one') void Promise.resolve().then(prefetchNext);
 }
 
 /**
@@ -613,6 +677,8 @@ function syncFromNative() {
   if (cursor < 0) return;
   set({ cursor });
   const track = trackAt(cursor);
+  // Offline, a streamed song can't start: go to the next one saved on the phone.
+  if (track && isOffline() && !localSlots.has(id) && skipToLocal(cursor)) return;
   if (track) beginTrack(track);
   prefetchNext();
 }
@@ -644,7 +710,7 @@ function onStatus(st: AudioPlaylistStatus) {
   if (st.didJustFinish && atEnd && !loading && Date.now() >= quietUntil && endedId && endedId === get().current?.id && finishedId !== endedId && st.currentIndex >= st.trackCount - 1 && get().repeat !== 'one') {
     finishedId = endedId;
     const nc = nextCursor();
-    if (nc != null) loadCursor(nc);
+    if (nc != null) loadCursor(nc, true, 0, true);
     else finishListen();
   }
 }

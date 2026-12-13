@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "TV나 스피커에서 재생하려면 빠른 설정을 열고 전송을 탭하세요.",
  "New app version available": "새 앱 버전이 있습니다",
  "Install it over this one. Your library and settings stay.": "이 앱 위에 설치하세요. 보관함과 설정은 그대로 유지됩니다.",
- "Download the new version": "새 버전 다운로드"
+ "Download the new version": "새 버전 다운로드",
+ "Preload upcoming songs": "다음 곡 미리 불러오기",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "한 곡이 재생되는 동안 다음 10곡을 저장해 약한 네트워크에서도 계속 재생됩니다",
+ "Also on mobile data": "모바일 데이터에서도",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "고음질에서 10곡당 약 40MB, 데이터 절약 모드에서는 더 적습니다"
 }

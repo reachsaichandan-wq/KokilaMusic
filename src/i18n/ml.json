@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "ടിവിയിലോ സ്പീക്കറിലോ പ്ലേ ചെയ്യാൻ, ക്വിക്ക് സെറ്റിങ്സ് തുറന്ന് കാസ്റ്റ് ടാപ്പ് ചെയ്യുക.",
  "New app version available": "ആപ്പിന്റെ പുതിയ പതിപ്പ് ലഭ്യമാണ്",
  "Install it over this one. Your library and settings stay.": "ഇതിന് മുകളിൽ ഇൻസ്റ്റാൾ ചെയ്യുക. നിങ്ങളുടെ ലൈബ്രറിയും സെറ്റിങ്സും നിലനിൽക്കും.",
- "Download the new version": "പുതിയ പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുക"
+ "Download the new version": "പുതിയ പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുക",
+ "Preload upcoming songs": "അടുത്ത പാട്ടുകൾ മുൻകൂട്ടി ലോഡ് ചെയ്യുക",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "ഒരു പാട്ട് പ്ലേ ചെയ്യുമ്പോൾ അടുത്ത 10 പാട്ടുകൾ സേവ് ചെയ്യുന്നു, ദുർബലമായ നെറ്റ്‌വർക്കിലും പ്ലേ തുടരും",
+ "Also on mobile data": "മൊബൈൽ ഡാറ്റയിലും",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "ഹൈ ക്വാളിറ്റിയിൽ 10 പാട്ടുകൾക്ക് ഏകദേശം 40 MB; ഡാറ്റ സേവറിൽ കുറവ്"
 }

@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "テレビやスピーカーで再生するには、クイック設定を開いて「キャスト」をタップしてください。",
  "New app version available": "アプリの新しいバージョンがあります",
  "Install it over this one. Your library and settings stay.": "このアプリに上書きでインストールしてください。ライブラリと設定はそのまま残ります。",
- "Download the new version": "新しいバージョンをダウンロード"
+ "Download the new version": "新しいバージョンをダウンロード",
+ "Preload upcoming songs": "次の曲を先読み",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "再生中に次の10曲を保存し、電波が弱くても再生を続けます",
+ "Also on mobile data": "モバイルデータでも",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "高音質で10曲あたり約40MB、データセーバーならもっと少なくなります"
 }

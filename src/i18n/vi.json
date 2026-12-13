@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "Để phát trên TV hoặc loa, hãy mở Cài đặt nhanh và chạm vào Truyền.",
  "New app version available": "Đã có phiên bản ứng dụng mới",
  "Install it over this one. Your library and settings stay.": "Cài đè lên bản này. Thư viện và cài đặt của bạn vẫn được giữ.",
- "Download the new version": "Tải phiên bản mới"
+ "Download the new version": "Tải phiên bản mới",
+ "Preload upcoming songs": "Tải trước các bài tiếp theo",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "Lưu 10 bài tiếp theo khi đang phát, để vẫn phát được khi mạng yếu",
+ "Also on mobile data": "Cả khi dùng dữ liệu di động",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "Khoảng 40 MB cho 10 bài ở chất lượng Cao; ít hơn với Tiết kiệm dữ liệu"
 }

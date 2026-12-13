@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "टीवी या स्पीकर पर चलाने के लिए क्विक सेटिंग्स खोलें और कास्ट पर टैप करें।",
  "New app version available": "ऐप का नया वर्ज़न उपलब्ध है",
  "Install it over this one. Your library and settings stay.": "इसी के ऊपर इंस्टॉल करें। आपकी लाइब्रेरी और सेटिंग्स बनी रहेंगी।",
- "Download the new version": "नया वर्ज़न डाउनलोड करें"
+ "Download the new version": "नया वर्ज़न डाउनलोड करें",
+ "Preload upcoming songs": "आगे के गाने पहले से लोड करें",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "एक गाना चलते समय अगले 10 गाने सेव कर लेता है, ताकि कमज़ोर नेटवर्क पर भी चलते रहें",
+ "Also on mobile data": "मोबाइल डेटा पर भी",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "हाई क्वालिटी पर हर 10 गानों के लिए लगभग 40 MB; डेटा सेवर पर कम"
 }

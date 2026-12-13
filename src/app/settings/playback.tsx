@@ -4,6 +4,7 @@ import { Cap, choose, Note, SettingsPage } from '@/components/settings-page';
 import { Text } from '@/components/text';
 import { Glass, Group, Row, SwitchRow } from '@/components/ui';
 import { C } from '@/constants/theme';
+import { preloadSettingsChanged } from '@/lib/preload';
 import { useSettings } from '@/lib/settings';
 
 import { tr } from '@/lib/i18n';
@@ -38,6 +39,26 @@ export default function Playback() {
       <Group>
         <SwitchRow first title={tr('Normalize volume')} sub={tr('Keep loudness even between songs')} value={s.normalizeVolume} onChange={(v) => set('normalizeVolume', v)} />
         <SwitchRow title={tr('Save playback state')} sub={tr('Resume the queue where you left off')} value={s.resumeOnStart} onChange={(v) => set('resumeOnStart', v)} />
+        <SwitchRow
+          title={tr('Preload upcoming songs')}
+          sub={tr('Saves the next 10 songs while one plays, so they keep playing on a weak network')}
+          value={s.preloadSongs}
+          onChange={(v) => {
+            set('preloadSongs', v);
+            preloadSettingsChanged();
+          }}
+        />
+        {s.preloadSongs ? (
+          <SwitchRow
+            title={tr('Also on mobile data')}
+            sub={tr('About 40 MB per 10 songs at High quality; less with Data saver')}
+            value={s.preloadOnCellular}
+            onChange={(v) => {
+              set('preloadOnCellular', v);
+              preloadSettingsChanged();
+            }}
+          />
+        ) : null}
         <SwitchRow title={tr('Autoplay similar songs')} sub={tr('Keeps a radio going when the queue ends')} value={s.autoplayRadio} onChange={(v) => set('autoplayRadio', v)} />
         <SwitchRow title={tr('Show dislikes')} sub={tr('From Return YouTube Dislike')} value={s.dislikes} onChange={(v) => set('dislikes', v)} />
       </Group>

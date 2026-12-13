@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "ٹی وی یا اسپیکر پر چلانے کے لیے کوئیک سیٹنگز کھولیں اور کاسٹ پر ٹیپ کریں۔",
  "New app version available": "ایپ کا نیا ورژن دستیاب ہے",
  "Install it over this one. Your library and settings stay.": "اسی کے اوپر انسٹال کریں۔ آپ کی لائبریری اور سیٹنگز برقرار رہیں گی۔",
- "Download the new version": "نیا ورژن ڈاؤن لوڈ کریں"
+ "Download the new version": "نیا ورژن ڈاؤن لوڈ کریں",
+ "Preload upcoming songs": "اگلے گانے پہلے سے لوڈ کریں",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "ایک گانا چلتے وقت اگلے 10 گانے محفوظ کر لیتا ہے، تاکہ کمزور نیٹ ورک پر بھی چلتے رہیں",
+ "Also on mobile data": "موبائل ڈیٹا پر بھی",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "ہائی کوالٹی پر ہر 10 گانوں کے لیے تقریباً 40 MB؛ ڈیٹا سیور پر کم"
 }

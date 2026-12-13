@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "Para tocar numa TV ou caixa de som, abra as Configurações rápidas e toque em Transmitir.",
  "New app version available": "Nova versão do app disponível",
  "Install it over this one. Your library and settings stay.": "Instale por cima desta. Sua biblioteca e suas configurações continuam.",
- "Download the new version": "Baixar a nova versão"
+ "Download the new version": "Baixar a nova versão",
+ "Preload upcoming songs": "Pré-carregar as próximas músicas",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "Salva as próximas 10 músicas enquanto uma toca, para continuar mesmo com rede fraca",
+ "Also on mobile data": "Também nos dados móveis",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "Cerca de 40 MB a cada 10 músicas em qualidade alta; menos com Economia de dados"
 }

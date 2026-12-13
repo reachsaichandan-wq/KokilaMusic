@@ -4,6 +4,7 @@ import { Directory, File, Paths } from 'expo-file-system';
 import { create } from 'zustand';
 
 import { getSong, setDownload, upsertSong } from './db';
+import { clearPreload } from './preload';
 import { settings } from './settings';
 import type { Track } from './types';
 import { resolveStream } from './yt/client';
@@ -96,6 +97,7 @@ export function cacheSize(): number {
 }
 
 export function clearCache() {
+  clearPreload();
   for (const e of new Directory(Paths.cache).list()) {
     try { e.delete(); } catch { /* in use */ }
   }

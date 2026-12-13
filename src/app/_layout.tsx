@@ -19,6 +19,7 @@ import { analyticsScreen, startAnalytics } from '@/lib/analytics';
 import { getDb } from '@/lib/db';
 import { initCast } from '@/lib/cast';
 import { initPlayer } from '@/lib/player';
+import { startPreload } from '@/lib/preload';
 import { startWatchBridge } from '@/lib/watch';
 import { syncDirection } from '@/lib/i18n';
 import { useSettings } from '@/lib/settings';
@@ -51,6 +52,7 @@ export default function RootLayout() {
       await loadAccount();
       await initPlayer();
       initCast();
+      startPreload();
       startWatchBridge();
       setReady(true);
     })();

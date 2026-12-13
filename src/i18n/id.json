@@ -720,5 +720,9 @@
  "To play on a TV or speaker, open Quick Settings and tap Cast.": "Untuk memutar di TV atau speaker, buka Setelan Cepat lalu ketuk Transmisikan.",
  "New app version available": "Versi baru aplikasi tersedia",
  "Install it over this one. Your library and settings stay.": "Pasang di atas versi ini. Pustaka dan setelanmu tetap ada.",
- "Download the new version": "Unduh versi baru"
+ "Download the new version": "Unduh versi baru",
+ "Preload upcoming songs": "Muat dulu lagu berikutnya",
+ "Saves the next 10 songs while one plays, so they keep playing on a weak network": "Menyimpan 10 lagu berikutnya saat satu diputar, agar tetap jalan di jaringan lemah",
+ "Also on mobile data": "Juga dengan data seluler",
+ "About 40 MB per 10 songs at High quality; less with Data saver": "Sekitar 40 MB per 10 lagu di kualitas Tinggi; lebih sedikit dengan Hemat data"
 }

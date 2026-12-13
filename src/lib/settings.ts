@@ -19,6 +19,10 @@ export interface Settings {
   playbackSpeed: number;
   autoplayRadio: boolean;
   resumeOnStart: boolean;
+  /** Save the next songs of the queue while one plays, for weak or no network. */
+  preloadSongs: boolean;
+  /** …also on mobile data (not only Wi-Fi). */
+  preloadOnCellular: boolean;
   // ui
   blurBackground: boolean;
   playerStyle: PlayerStyle;
@@ -67,6 +71,8 @@ export const DEFAULTS: Settings = {
   playbackSpeed: 1,
   autoplayRadio: true,
   resumeOnStart: true,
+  preloadSongs: true,
+  preloadOnCellular: true,
   blurBackground: true,
   playerStyle: 'ytm',
   theme: 'dark',
